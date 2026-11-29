@@ -32,19 +32,10 @@ export default function App() {
   const [activeCarouselBrand, setActiveCarouselBrand] = useState<BrandId>('roma');
   const [inspectedLine, setInspectedLine] = useState<ProductLine | null>(null);
   const [quoteDraft, setQuoteDraft] = useState<B2BQuoteDraft>(DEFAULT_QUOTE_DRAFT);
-  const [mapsQuotaExceeded, setMapsQuotaExceeded] = useState(false);
 
   // Ensure no legacy company data remains stored in the browser
   useEffect(() => {
     clearLegacySavedQuoteData();
-  }, []);
-
-  useEffect(() => {
-    const handleQuotaExceeded = () => setMapsQuotaExceeded(true);
-    window.addEventListener('gmp-quota-exceeded', handleQuotaExceeded);
-    return () => {
-      window.removeEventListener('gmp-quota-exceeded', handleQuotaExceeded);
-    };
   }, []);
 
   const scrollToSection = (sectionId: string) => {
@@ -86,23 +77,6 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen w-full overflow-x-clip bg-white text-[#1C2E3A]">
-        {mapsQuotaExceeded && (
-          <div className="sticky top-0 z-50 border-b border-amber-200 bg-amber-50 px-4 py-2.5 text-center text-xs text-amber-900 shadow-sm md:text-sm">
-            <span>
-              Google Maps Platform quota reached. If you are the app owner, visit{' '}
-              <a
-                href="https://developers.google.com/maps/ai/ai-studio?utm_campaign=gmp_mcp_codeassist_v1_aistudio#quota_exceeded_errors"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-semibold text-amber-950 underline hover:text-amber-800"
-              >
-                maps developer site
-              </a>{' '}
-              for instructions to update your account.
-            </span>
-          </div>
-        )}
-
         <a
           href="#conteudo-principal"
           className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-sm focus:bg-[#0D2534] focus:px-4 py-2 text-sm font-semibold text-white"

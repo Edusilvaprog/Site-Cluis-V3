@@ -56,10 +56,10 @@ export const MEDIA_ASSETS = {
   logoCluis: '/assets/cluis/logo-cluis-20261101.webp',
   heroDesktop: '/assets/cluis/hero-cluis-composicao.webp',
   heroMobile: '/assets/cluis/hero-cluis-composicao-mobile.webp',
-  logoRoma: '/assets/cluis/roma-pinceis-clean.webp',
+  logoRoma: '/assets/cluis/roma-logo-oficial.svg',
   logoSoprano: '/assets/cluis/soprano.webp',
   logoCarbografite: '/assets/cluis/carbografite.webp',
-  factoryRoma: '/assets/cluis/fabrica-roma.webp',
+  factoryRoma: '/assets/cluis/fabrica-roma-rs-v2.webp',
   factorySoprano: '/assets/cluis/fabrica-soprano.webp',
   factoryCarbografite: '/assets/cluis/fabrica-carbografite.webp',
 } as const;
@@ -153,12 +153,12 @@ export const BRANDS: BrandInfo[] = [
     since: '1989',
     specialty: 'Pintura e acabamento',
     description:
-      'Referência nacional em acessórios para pintura desde 1989, com unidades fabris em Nova Roma do Sul (RS) e Paulista (PE). Trinchas, pincéis, rolos de lã e microfibra, desempenadeiras e bandejas de alto giro no balcão.',
-    highlight: 'Unidades fabris no RS e em PE',
+      'A Roma nasceu em 1989 em Nova Roma do Sul (RS), fazendo escovas para acabamento de calçados. Em 1994 começou a fabricar pincéis para pintura e, em 2012, abriu a segunda fábrica, em Nazaré da Mata (PE). Hoje são mais de 600 produtos entre trinchas, pincéis, rolos, desempenadeiras e acessórios de pintura.',
+    highlight: 'Duas fábricas, no RS e em PE, e mais de 600 produtos',
     officialSite: 'https://www.pinceisroma.com.br',
     logo: MEDIA_ASSETS.logoRoma,
     factoryImage: MEDIA_ASSETS.factoryRoma,
-    factoryImageAlt: 'Parque fabril da Roma Pincéis em Nova Roma do Sul, RS.',
+    factoryImageAlt: 'Fábrica da Roma Pincéis em Nova Roma do Sul, RS, vista do alto.',
   },
   {
     id: 'soprano',
@@ -168,8 +168,8 @@ export const BRANDS: BrandInfo[] = [
     since: '1954',
     specialty: 'Fechaduras, elétrica e ferragens',
     description:
-      'Indústria brasileira fundada em 1954 em Farroupilha (RS), referência em fechaduras mecânicas e digitais — com opções em aço inox para o litoral —, materiais elétricos certificados pelo INMETRO, tomadas e ferragens para móveis.',
-    highlight: 'Certificação INMETRO · Opções em inox para o litoral',
+      'Fundada em 1954 em Farroupilha (RS), a Soprano tem mais de 70 anos de indústria e cerca de 5 mil itens no portfólio. Para a loja de material de construção, fabrica fechaduras mecânicas e digitais (com modelos em inox para o litoral), materiais elétricos, interruptores, tomadas e componentes para móveis.',
+    highlight: 'Mais de 70 anos de indústria e modelos em inox para o litoral',
     officialSite: 'https://www.soprano.com.br',
     logo: MEDIA_ASSETS.logoSoprano,
     factoryImage: MEDIA_ASSETS.factorySoprano,
@@ -183,8 +183,8 @@ export const BRANDS: BrandInfo[] = [
     since: '1967',
     specialty: 'EPIs, solda e ferramentas',
     description:
-      'Tradição industrial desde 1967 em Petrópolis (RJ) com gestão certificada ISO 9001. Linha completa de EPIs com Certificado de Aprovação (CA) vigente, equipamentos para solda e corte e ferramentas manuais profissionais.',
-    highlight: 'Gestão ISO 9001 · EPIs com CA vigente',
+      'Fundada em 1967, a Carbografite tem oito unidades fabris em Petrópolis (RJ) e sistema de qualidade certificado pela ISO 9001 desde 2005. Fabrica EPIs com Certificado de Aprovação (CA), equipamentos para solda e corte e ferramentas manuais para quem trabalha na construção e na manutenção.',
+    highlight: 'Oito fábricas em Petrópolis e ISO 9001 desde 2005',
     officialSite: 'https://www.carbografite.com.br',
     logo: MEDIA_ASSETS.logoCarbografite,
     factoryImage: MEDIA_ASSETS.factoryCarbografite,
@@ -341,15 +341,15 @@ export const PRODUCT_LINES: ProductLine[] = [
 export const FAQS: FaqItem[] = [
   {
     id: 'quem-pode-comprar',
-    question: 'Quem pode solicitar cotação e comprar com a Cluis?',
+    question: 'Quem pode pedir orçamento e comprar com a Cluis?',
     answer:
-      'Qualquer empresa ou comprador pode entrar em contato e solicitar cotação conosco — atendemos presencialmente a Baixada Santista e o Vale do Ribeira e recebemos solicitações de todas as cidades do Brasil. Para faturamento direto nas fábricas, orientamos o cadastro com CNPJ.',
+      'Somente empresas com CNPJ ativo, como depósitos de material de construção, casas de tintas, ferragens, elétricas e serralherias. Visitamos lojas na Baixada Santista e no Vale do Ribeira, e empresas de outras cidades podem pedir orçamento pelo site ou pelo WhatsApp.',
   },
   {
     id: 'faturamento',
     question: 'Quem emite a nota fiscal e o boleto do pedido?',
     answer:
-      'A nota fiscal e os boletos saem direto da fábrica escolhida (Roma Pincéis, Soprano ou Carbografite), sem intermediário. A Cluis acompanha o pedido do orçamento até a entrega.',
+      'A nota fiscal e os boletos saem direto da fábrica escolhida (Roma Pincéis, Soprano ou Carbografite), no CNPJ da sua empresa e sem intermediário. A Cluis acompanha o pedido do orçamento até a entrega.',
   },
   {
     id: 'pedido-minimo',

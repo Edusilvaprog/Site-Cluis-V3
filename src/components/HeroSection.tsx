@@ -79,9 +79,9 @@ export function HeroSection() {
 
               <BlurReveal delay={0.06}>
                 <p className="mt-4 max-w-[48ch] text-[14.5px] leading-[1.68] text-[#DFECF4] sm:mt-5 sm:text-[16px] lg:text-[17px]">
-                  Representação oficial da Roma Pincéis, Soprano e Carbografite —
-                  com base presencial na Baixada Santista e no Vale do Ribeira e
-                  atendimento comercial aberto para clientes de todas as cidades.
+                  Representação oficial da Roma Pincéis, Soprano e Carbografite
+                  para empresas com CNPJ ativo. Visitamos lojas na Baixada Santista
+                  e no Vale do Ribeira e atendemos outras cidades pelo WhatsApp.
                 </p>
               </BlurReveal>
 

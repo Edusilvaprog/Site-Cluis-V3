@@ -18,7 +18,7 @@ import {
   mapPolygonVariants,
   mapSvgContainerVariants,
 } from './MotionPrimitives';
-import { InteractiveGoogleMap } from './InteractiveGoogleMap';
+import { StreetMapEmbed } from './StreetMapEmbed';
 
 const UNIFIED_VIEWBOX: SvgViewBox = { x: 36, y: 8, w: 468, h: 316 };
 const COMPASS_POS = { x: 478, y: 274 };
@@ -59,7 +59,7 @@ export function RegionMapSection() {
   const [selectedCity, setSelectedCity] = useState<string>('Praia Grande');
   const [hoveredCity, setHoveredCity] = useState<string | null>(null);
   const [cityQuery, setCityQuery] = useState('');
-  const [mapViewMode, setMapViewMode] = useState<'regional' | 'google'>(
+  const [mapViewMode, setMapViewMode] = useState<'regional' | 'ruas'>(
     'regional',
   );
 
@@ -98,8 +98,8 @@ export function RegionMapSection() {
               Visitas presenciais na Baixada Santista e no Vale do Ribeira.
             </h2>
             <p className="mt-1.5 max-w-[56ch] text-xs leading-relaxed text-[#B6D0DF] sm:text-sm">
-              Nossa rota principal de campo — com contato e solicitações de
-              orçamento abertos para empresas e clientes de qualquer localidade.
+              É a nossa rota de visitas. Empresas com CNPJ ativo de outras
+              cidades também podem pedir orçamento pelo site ou pelo WhatsApp.
             </p>
           </BlurReveal>
 
@@ -251,7 +251,7 @@ export function RegionMapSection() {
                   type="button"
                   onClick={() => setMapViewMode('regional')}
                   aria-pressed={mapViewMode === 'regional'}
-                  className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors sm:px-3 ${
+                  className={`min-h-[40px] rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors sm:px-3 ${
                     mapViewMode === 'regional'
                       ? 'bg-white text-[#0D2534]'
                       : 'text-[#B8D9EA] hover:text-white'
@@ -261,15 +261,15 @@ export function RegionMapSection() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => setMapViewMode('google')}
-                  aria-pressed={mapViewMode === 'google'}
-                  className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors sm:px-3 ${
-                    mapViewMode === 'google'
+                  onClick={() => setMapViewMode('ruas')}
+                  aria-pressed={mapViewMode === 'ruas'}
+                  className={`min-h-[40px] rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors sm:px-3 ${
+                    mapViewMode === 'ruas'
                       ? 'bg-white text-[#0D2534]'
                       : 'text-[#B8D9EA] hover:text-white'
                   }`}
                 >
-                  Google Maps
+                  Mapa de ruas
                 </button>
               </div>
 
@@ -294,12 +294,9 @@ export function RegionMapSection() {
               </span>
             </div>
 
-            {mapViewMode === 'google' ? (
+            {mapViewMode === 'ruas' ? (
               <div className="relative flex flex-1 items-stretch">
-                <InteractiveGoogleMap
-                  selectedCity={selectedCity}
-                  isHighDemand={false}
-                />
+                <StreetMapEmbed selectedCity={selectedCity} />
               </div>
             ) : (
               <div className="relative flex flex-1 items-center justify-center p-4 sm:p-6">

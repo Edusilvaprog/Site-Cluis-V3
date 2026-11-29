@@ -49,16 +49,16 @@ export function AboutSection() {
 
             <div className="mt-4 max-w-3xl space-y-3 text-sm leading-[1.7] text-[#3B505E] sm:text-[15.5px]">
               <p>
-                À frente da Cluis Representações, Carlos soma mais de 15 anos de estrada
-                no mercado de materiais de construção, tintas, ferragens e elétrica —
-                incluindo anos de atuação junto à Tramontina Materiais Elétricos — levando
-                atendimento próximo e consultivo para o dia a dia do lojista.
+                À frente da Cluis Representações, Carlos tem mais de 15 anos de estrada
+                no mercado de materiais de construção, tintas, ferragens e elétrica,
+                incluindo anos de atuação junto à Tramontina Materiais Elétricos. Ele
+                conhece os lojistas da região e acompanha cada pedido de perto.
               </p>
               <p>
-                Representamos oficialmente a Roma Pincéis, a Soprano e a Carbografite —
-                com base presencial na Baixada Santista e no Vale do Ribeira e
-                atendimento comercial aberto para clientes e empresas de todo o Brasil,
-                da cotação até a chegada da mercadoria.
+                Representamos oficialmente a Roma Pincéis, a Soprano e a Carbografite.
+                Visitamos lojas na Baixada Santista e no Vale do Ribeira e atendemos
+                empresas com CNPJ ativo de todo o Brasil, do orçamento até a chegada
+                da mercadoria.
               </p>
             </div>
           </div>

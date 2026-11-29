@@ -185,14 +185,16 @@ export function validateQuoteRequest(draft: B2BQuoteDraft): QuoteValidationError
       'Selecione ao menos uma fábrica ou informe os produtos para cotação.';
   }
 
-  // CNPJ is visible and optional; only validate if user partially typed digits
+  // Atendimento exclusivo para empresas com CNPJ ativo: o CNPJ é obrigatório.
   const cnpjDigits = draft.cnpj.replace(/\D/g, '');
-  if (cnpjDigits.length > 0 && cnpjDigits.length !== 14) {
-    errors.cnpj = 'CNPJ incompleto. Informe os 14 números ou deixe em branco.';
+  if (cnpjDigits.length === 0) {
+    errors.cnpj = 'Informe o CNPJ da empresa. Atendemos somente empresas com CNPJ ativo.';
+  } else if (cnpjDigits.length !== 14) {
+    errors.cnpj = 'CNPJ incompleto. Informe os 14 números.';
   }
 
   if (draft.companyName.trim().length < 2) {
-    errors.companyName = 'Informe seu nome ou o nome da empresa.';
+    errors.companyName = 'Informe o nome da empresa.';
   }
 
   if (draft.city.trim().length < 2) {
@@ -243,7 +245,9 @@ export function getQuoteProgress(draft: B2BQuoteDraft): QuoteProgressSummary {
     draft.selectedBrands.length > 0 ||
     (draft.quoteItems ?? []).length > 0 ||
     draft.itemsDescription.trim().length > 0;
-  const companyCompleted = draft.companyName.trim().length >= 2;
+  const companyCompleted =
+    draft.companyName.trim().length >= 2 &&
+    draft.cnpj.replace(/\D/g, '').length === 14;
   const cityCompleted = draft.city.trim().length >= 2;
   const contactCompleted =
     draft.whatsapp.replace(/\D/g, '').length >= 10 && isValidEmail(draft.email);
@@ -257,7 +261,7 @@ export function getQuoteProgress(draft: B2BQuoteDraft): QuoteProgressSummary {
     },
     {
       id: 'empresa',
-      label: 'nome ou empresa',
+      label: 'CNPJ e empresa',
       completed: companyCompleted,
       targetFieldId: 'quote-company-name',
     },

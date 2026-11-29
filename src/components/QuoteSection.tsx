@@ -125,6 +125,8 @@ export function QuoteSection({
     message: '',
   });
   const lastFetchedCnpjRef = useRef<string>('');
+  // Mensagem de bloqueio quando a Receita informa CNPJ não ativo.
+  const [inactiveCnpjMessage, setInactiveCnpjMessage] = useState<string | null>(null);
   const lastFetchedCepRef = useRef<string>('');
 
   const quoteItems = draft.quoteItems ?? [];
@@ -231,7 +233,16 @@ export function QuoteSection({
 
       handleFieldChange(patch);
 
-      const statusText = data.situacao ? ` · ${data.situacao}` : '';
+      const situacao = (data.situacao || '').trim();
+      if (situacao && situacao.toUpperCase() !== 'ATIVA') {
+        const message = `Este CNPJ consta como ${situacao.toLowerCase()} na Receita Federal. Atendemos somente empresas com CNPJ ativo.`;
+        setInactiveCnpjMessage(message);
+        setCnpjLookup({ tone: 'error', message });
+        return;
+      }
+      setInactiveCnpjMessage(null);
+
+      const statusText = situacao ? ` (${situacao})` : '';
       const cityHint = data.municipio
         ? ` (${data.municipio}${data.uf ? `/${data.uf}` : ''})`
         : '';
@@ -301,6 +312,9 @@ export function QuoteSection({
     const formatted = formatCnpjInput(value);
     handleFieldChange({ cnpj: formatted });
     const digits = formatted.replace(/\D/g, '');
+    if (digits !== lastFetchedCnpjRef.current) {
+      setInactiveCnpjMessage(null);
+    }
     if (digits.length < 14 && cnpjLookup.tone !== 'idle') {
       setCnpjLookup({ tone: 'idle', message: '' });
       lastFetchedCnpjRef.current = '';
@@ -367,6 +381,9 @@ export function QuoteSection({
 
   const runValidation = () => {
     const nextErrors = validateQuoteRequest(draft);
+    if (!nextErrors.cnpj && inactiveCnpjMessage) {
+      nextErrors.cnpj = inactiveCnpjMessage;
+    }
     setErrors(nextErrors);
     if (hasValidationErrors(nextErrors)) {
       setMobileTab('builder');
@@ -717,7 +734,7 @@ export function QuoteSection({
                     htmlFor="quote-cnpj"
                     className="block text-xs font-semibold text-[#0D2534]"
                   >
-                    CNPJ <span className="font-normal text-[#586B78]">(opcional)</span>
+                    CNPJ <span className="text-[#285E7B]">*</span>
                   </label>
                   <div className="mt-1.5 flex gap-2">
                     <input
@@ -833,7 +850,7 @@ export function QuoteSection({
                     htmlFor="quote-company-name"
                     className="block text-xs font-semibold text-[#0D2534]"
                   >
-                    Empresa ou nome <span className="text-[#285E7B]">*</span>
+                    Nome da empresa <span className="text-[#285E7B]">*</span>
                   </label>
                   <input
                     id="quote-company-name"
@@ -1299,7 +1316,7 @@ export function QuoteSection({
               <div className="flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-center">
                 <IndustryBadgeSvg className="h-4 w-4 shrink-0 text-[#8FC5E3]" />
                 <span className="text-[11.5px] font-medium text-[#C9DFEC]">
-                  Atendimento aberto para todas as cidades · Envio com PDF
+                  Somente empresas com CNPJ ativo. O orçamento segue em PDF
                   automático
                 </span>
               </div>

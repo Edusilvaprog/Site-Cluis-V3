@@ -310,15 +310,15 @@ export function FaqAndContactSection() {
                 Cluis Representações
               </h3>
               <p className="mt-2.5 max-w-md text-sm leading-relaxed text-[#BED4E1]">
-                Representação comercial oficial da Roma Pincéis, Soprano e Carbografite,
-                com base na Baixada Santista e Vale do Ribeira e contato aberto para
-                clientes de todas as localidades.
+                Representação comercial oficial da Roma Pincéis, Soprano e Carbografite
+                para empresas com CNPJ ativo. Base em Praia Grande, com visitas na
+                Baixada Santista e no Vale do Ribeira.
               </p>
 
               <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-[#9EC1D5]">
                 <p className="flex min-w-0 items-center gap-2">
                   <MapPinRouteSvg className="h-3.5 w-3.5 shrink-0 text-[#8FC5E3]" />
-                  <span>Base: Baixada Santista e Vale do Ribeira · Atendimento nacional</span>
+                  <span>Visitas na Baixada Santista e no Vale do Ribeira. Orçamentos para todo o Brasil</span>
                 </p>
                 <p className="flex min-w-0 items-center gap-2">
                   <ClockHoursSvg className="h-3.5 w-3.5 shrink-0 text-[#8FC5E3]" />
@@ -332,12 +332,12 @@ export function FaqAndContactSection() {
               <h3 className="font-display text-sm font-semibold tracking-tight text-white">
                 Navegação
               </h3>
-              <ul className="mt-3.5 flex flex-wrap gap-x-5 gap-y-2.5 text-sm text-[#C9DCE7] md:flex-col md:gap-y-2.5">
+              <ul className="mt-2.5 flex flex-wrap gap-x-5 gap-y-0 text-sm text-[#C9DCE7] md:flex-col">
                 {FOOTER_NAV_LINKS.map((link) => (
                   <li key={link.href}>
                     <a
                       href={link.href}
-                      className="inline-block transition-colors duration-150 hover:text-white"
+                      className="inline-flex min-h-[40px] items-center transition-colors duration-150 hover:text-white"
                     >
                       {link.label}
                     </a>

@@ -66,17 +66,17 @@ test('addQuoteLineItem and removeQuoteLineItem deduplicate items without quantit
   assert.equal(removed.length, 0);
 });
 
-test('validateQuoteRequest treats CNPJ as optional and accepts any city in Brazil', () => {
+test('validateQuoteRequest requires a 14-digit CNPJ and accepts any city in Brazil', () => {
   const emptyErrors = validateQuoteRequest(DEFAULT_QUOTE_DRAFT);
   assert.equal(hasValidationErrors(emptyErrors), true);
   assert.ok(emptyErrors.scope);
-  assert.equal(emptyErrors.cnpj, undefined);
+  assert.ok(emptyErrors.cnpj);
   assert.ok(emptyErrors.companyName);
   assert.ok(emptyErrors.city);
   assert.ok(emptyErrors.whatsapp);
   assert.ok(emptyErrors.email);
 
-  // Valid without CNPJ for any city in Brazil
+  // Missing CNPJ blocks the request
   const validWithoutCnpj = {
     ...DEFAULT_QUOTE_DRAFT,
     selectedBrands: ['soprano' as const],
@@ -86,7 +86,9 @@ test('validateQuoteRequest treats CNPJ as optional and accepts any city in Brazi
     whatsapp: '(41) 99804-5406',
     email: 'compras@ferragenscuritiba.com.br',
   };
-  assert.equal(hasValidationErrors(validateQuoteRequest(validWithoutCnpj)), false);
+  const missingCnpjErrors = validateQuoteRequest(validWithoutCnpj);
+  assert.ok(missingCnpjErrors.cnpj);
+  assert.equal(missingCnpjErrors.companyName, undefined);
 
   // Partial invalid CNPJ triggers helpful error
   const partialCnpjErrors = validateQuoteRequest({
@@ -103,16 +105,25 @@ test('validateQuoteRequest treats CNPJ as optional and accepts any city in Brazi
   assert.equal(hasValidationErrors(fullCnpjErrors), false);
 });
 
-test('getQuoteProgress tracks all 4 mandatory milestones cleanly with optional CNPJ', () => {
+test('getQuoteProgress tracks all 4 mandatory milestones, with CNPJ inside the company step', () => {
   const initial = getQuoteProgress(DEFAULT_QUOTE_DRAFT);
   assert.equal(initial.percent, 0);
   assert.equal(initial.completedCount, 0);
   assert.equal(initial.totalCount, 4);
   assert.equal(initial.isReady, false);
 
+  const withoutCnpj = getQuoteProgress({
+    ...DEFAULT_QUOTE_DRAFT,
+    selectedBrands: ['roma'],
+    companyName: 'Casa de Tintas Litoral',
+    city: 'São Paulo - SP',
+  });
+  assert.equal(withoutCnpj.completedCount, 2);
+
   const partial = getQuoteProgress({
     ...DEFAULT_QUOTE_DRAFT,
     selectedBrands: ['roma'],
+    cnpj: '52.400.807/0001-15',
     companyName: 'Casa de Tintas Litoral',
     city: 'São Paulo - SP',
   });
@@ -123,6 +134,7 @@ test('getQuoteProgress tracks all 4 mandatory milestones cleanly with optional C
   const ready = getQuoteProgress({
     ...DEFAULT_QUOTE_DRAFT,
     selectedBrands: ['roma'],
+    cnpj: '52.400.807/0001-15',
     companyName: 'Casa de Tintas Litoral',
     city: 'São Paulo - SP',
     whatsapp: '(11) 99804-5406',

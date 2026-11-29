@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 
 @theme {
@@ -366,40 +365,67 @@
 /* ============================================================================
    Site-Wide Architectural Tonal Bands — Clear Contrast Against Crisp White Blocks
    ============================================================================ */
+/* Texturas de fundo: curvas de nível (litoral e serra do Vale do Ribeira)
+   + granulação leve de papel. Tudo em SVG, sem imagens pesadas. */
+:root {
+  --tex-curvas-claro: url("/assets/cluis/textura-curvas-claro.svg");
+  --tex-curvas-escuro: url("/assets/cluis/textura-curvas-escuro.svg");
+  --tex-grao: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .05 0 0 0 0 .14 0 0 0 0 .2 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
 .band-mist {
   position: relative;
-  background-color: #DFE9F2;
+  background-color: #E3ECF3;
   background-image:
-    radial-gradient(ellipse 68% 48% at 90% 4%, rgba(40, 94, 123, 0.12), transparent 68%),
-    radial-gradient(ellipse 58% 44% at 8% 96%, rgba(13, 37, 52, 0.07), transparent 72%),
-    linear-gradient(180deg, #DAE6F0 0%, #E4EDF5 50%, #DCE7F1 100%);
+    var(--tex-grao),
+    var(--tex-curvas-claro),
+    radial-gradient(ellipse 68% 48% at 90% 4%, rgba(40, 94, 123, 0.14), transparent 68%),
+    radial-gradient(ellipse 58% 44% at 8% 96%, rgba(13, 37, 52, 0.08), transparent 72%),
+    linear-gradient(180deg, #DDE8F1 0%, #E8F0F6 50%, #DFE9F2 100%);
+  background-size: 180px 180px, cover, auto, auto, auto;
+  background-position: 0 0, 70% 0%, 0 0, 0 0, 0 0;
+  background-repeat: repeat, no-repeat, no-repeat, no-repeat, no-repeat;
 }
 
 .band-slate {
   position: relative;
   background-color: #D2E0EC;
   background-image:
-    radial-gradient(ellipse 64% 50% at 12% 4%, rgba(40, 94, 123, 0.14), transparent 70%),
-    radial-gradient(ellipse 56% 44% at 92% 96%, rgba(13, 37, 52, 0.09), transparent 70%),
-    linear-gradient(180deg, #D7E4EF 0%, #CCDCE9 52%, #D4E2EE 100%);
+    var(--tex-grao),
+    var(--tex-curvas-claro),
+    radial-gradient(ellipse 64% 50% at 12% 4%, rgba(40, 94, 123, 0.16), transparent 70%),
+    radial-gradient(ellipse 56% 44% at 92% 96%, rgba(13, 37, 52, 0.1), transparent 70%),
+    linear-gradient(180deg, #D5E3EE 0%, #C9DAE8 52%, #D2E1ED 100%);
+  background-size: 180px 180px, cover, auto, auto, auto;
+  background-position: 0 0, 15% 100%, 0 0, 0 0, 0 0;
+  background-repeat: repeat, no-repeat, no-repeat, no-repeat, no-repeat;
 }
 
 .band-ice {
   position: relative;
   background-color: #D7E5F0;
   background-image:
-    radial-gradient(ellipse 62% 48% at 84% 10%, rgba(40, 94, 123, 0.13), transparent 68%),
-    radial-gradient(ellipse 54% 44% at 12% 90%, rgba(168, 209, 231, 0.28), transparent 70%),
+    var(--tex-grao),
+    var(--tex-curvas-claro),
+    radial-gradient(ellipse 62% 48% at 84% 10%, rgba(40, 94, 123, 0.14), transparent 68%),
+    radial-gradient(ellipse 54% 44% at 12% 90%, rgba(168, 209, 231, 0.3), transparent 70%),
     linear-gradient(180deg, #D4E2EE 0%, #E0EBF4 54%, #D7E4EF 100%);
+  background-size: 180px 180px, cover, auto, auto, auto;
+  background-position: 0 0, 100% 40%, 0 0, 0 0, 0 0;
+  background-repeat: repeat, no-repeat, no-repeat, no-repeat, no-repeat;
 }
 
 .band-obsidian {
   position: relative;
   background-color: #071722;
   background-image:
-    radial-gradient(ellipse 58% 46% at 86% 6%, rgba(40, 94, 123, 0.28), transparent 68%),
-    radial-gradient(ellipse 48% 42% at 10% 96%, rgba(22, 57, 78, 0.36), transparent 70%),
+    var(--tex-curvas-escuro),
+    radial-gradient(ellipse 58% 46% at 86% 6%, rgba(40, 94, 123, 0.32), transparent 68%),
+    radial-gradient(ellipse 48% 42% at 10% 96%, rgba(22, 57, 78, 0.4), transparent 70%),
     linear-gradient(180deg, #091B28 0%, #071722 50%, #0A1E2C 100%);
+  background-size: cover, auto, auto, auto;
+  background-position: 50% 50%, 0 0, 0 0, 0 0;
+  background-repeat: no-repeat;
 }
 
 /* Soft horizontal transition sheen between sections */
@@ -449,75 +475,6 @@
   .cluis-block-interactive:hover {
     transform: none;
   }
-}
-
-/* ============================================================================
-   Official Google Identity Services Button Styling
-   ============================================================================ */
-.gsi-material-button {
-  -moz-user-select: none;
-  -webkit-user-select: none;
-  -ms-user-select: none;
-  user-select: none;
-  background-color: #FFFFFF;
-  background-image: none;
-  border: 1px solid #747775;
-  border-radius: 10px;
-  box-sizing: border-box;
-  color: #1F1F1F;
-  cursor: pointer;
-  font-family: var(--font-sans);
-  font-size: 14px;
-  font-weight: 600;
-  height: 44px;
-  letter-spacing: 0.15px;
-  outline: none;
-  overflow: hidden;
-  padding: 0 16px;
-  position: relative;
-  text-align: center;
-  transition: background-color 0.2s, border-color 0.2s, box-shadow 0.2s;
-  vertical-align: middle;
-  white-space: nowrap;
-  width: auto;
-  max-width: 360px;
-  min-width: min-content;
-}
-
-.gsi-material-button:hover:not(:disabled) {
-  box-shadow: 0 1px 3px rgba(60, 64, 67, 0.25);
-  background-color: #F8FAFC;
-  border-color: #5E6266;
-}
-
-.gsi-material-button:disabled {
-  cursor: not-allowed;
-  opacity: 0.6;
-}
-
-.gsi-material-button .gsi-material-button-content-wrapper {
-  align-items: center;
-  display: flex;
-  flex-direction: row;
-  flex-wrap: nowrap;
-  height: 100%;
-  justify-content: center;
-  position: relative;
-  width: 100%;
-  gap: 10px;
-}
-
-.gsi-material-button .gsi-material-button-icon {
-  height: 20px;
-  min-width: 20px;
-  width: 20px;
-}
-
-.gsi-material-button .gsi-material-button-contents {
-  flex-grow: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  vertical-align: top;
 }
 
 /* ============================================================================

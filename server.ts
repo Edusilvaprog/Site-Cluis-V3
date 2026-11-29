@@ -22,12 +22,12 @@ const IS_PRODUCTION = process.env.NODE_ENV === 'production';
 const CLUIS_SYSTEM_INSTRUCTION = `Você é o Assistente Comercial da Cluis Representações, representante comercial B2B oficial sediada em Praia Grande, SP.
 
 Fatos oficiais da Cluis Representações:
-- Atendimento exclusivo B2B para empresas com CNPJ e Inscrição Estadual ativa (depósitos de materiais de construção, casas de tintas, ferragens, elétricas, serralherias e comércios do setor).
+- Atendimento exclusivo para empresas com CNPJ ativo (depósitos de materiais de construção, casas de tintas, ferragens, elétricas, serralherias e comércios do setor). Pessoa física não é atendida.
 - Faturamento e nota fiscal emitidos diretamente pelas indústrias representadas.
 - Representante comercial: Carlos — (13) 99804-5406 (visitas presenciais, negociação comercial, cotações e acompanhamento de pedidos, com mais de 15 anos na região).
 - E-mail: contato@cluisrepresentacoes.com.br | Instagram: @cluisrep.
 - 3 indústrias representadas e suas linhas:
-  1. Roma Pincéis (Nova Roma do Sul, RS): Trinchas e Pincéis, Rolos de Pintura (lã, microfibra, antigota, espuma e textura), Desempenadeiras e Espátulas, Acessórios de Pintura (bandejas, garfos, extensores).
+  1. Roma Pincéis (Nova Roma do Sul, RS, com segunda fábrica em Nazaré da Mata, PE): Trinchas e Pincéis, Rolos de Pintura (lã, microfibra, antigota, espuma e textura), Desempenadeiras e Espátulas, Acessórios de Pintura (bandejas, garfos, extensores).
   2. Soprano (Farroupilha, RS): Fechaduras e Ferragens (mecânicas, digitais e inox para áreas litorâneas), Materiais Elétricos (disjuntores DIN, DR, DPS, quadros), Interruptores e Tomadas (linha Brava! Up e modulares), Componentes para Móveis (dobradiças com pistão/click, corrediças).
   3. Carbografite (Petrópolis, RJ): EPIs e Segurança com CA vigente, Solda e Acessórios (máscaras automáticas, kits de corte, maçaricos), Ferramentas Manuais (alicates, trenas, níveis, estiletes).
 - Área de atuação (32 municípios):
@@ -50,14 +50,6 @@ function getGeminiClient(): GoogleGenAI | null {
       },
     },
   });
-}
-
-function getMapsApiKey(): string {
-  return (
-    process.env.VITE_GOOGLE_MAPS_API_KEY?.trim() ||
-    process.env.GOOGLE_MAPS_API_KEY?.trim() ||
-    ''
-  );
 }
 
 async function startServer() {
@@ -102,9 +94,8 @@ async function startServer() {
 
   app.use(express.json({ limit: '1mb' }));
 
-  app.get('/api/maps/config', (_req, res) => {
-    const apiKey = getMapsApiKey();
-    res.json({ apiKey, configured: Boolean(apiKey) });
+  app.get('/api/chat/status', (_req, res) => {
+    res.json({ configured: Boolean(process.env.GEMINI_API_KEY?.trim()) });
   });
 
   app.get('/api/cnpj/:cnpj', async (req, res) => {
@@ -156,15 +147,52 @@ async function startServer() {
         res.status(404).json({ error: 'CNPJ não encontrado na Receita Federal.' });
         return;
       }
-
-      res.status(502).json({
-        error: 'Consulta de CNPJ temporariamente indisponível. Preencha os dados manualmente.',
-      });
     } catch {
-      res.status(502).json({
-        error: 'Não foi possível consultar o CNPJ agora. Preencha os dados manualmente.',
-      });
+      // BrasilAPI fora do ar: tenta a ReceitaWS abaixo.
     }
+
+    // Plano B gratuito: ReceitaWS (limite de 3 consultas por minuto).
+    try {
+      const fallback = await fetch(`https://receitaws.com.br/v1/cnpj/${digits}`, {
+        headers: { Accept: 'application/json' },
+        signal: AbortSignal.timeout(6500),
+      });
+      if (fallback.ok) {
+        const data = (await fallback.json()) as {
+          status?: string;
+          nome?: string;
+          fantasia?: string;
+          municipio?: string;
+          uf?: string;
+          cep?: string;
+          bairro?: string;
+          email?: string;
+          telefone?: string;
+          situacao?: string;
+        };
+        if (data.status !== 'ERROR') {
+          res.json({
+            cnpj: digits,
+            razaoSocial: (data.nome || '').trim(),
+            nomeFantasia: (data.fantasia || '').trim(),
+            municipio: (data.municipio || '').trim(),
+            uf: (data.uf || '').trim(),
+            cep: String(data.cep || '').replace(/\D/g, ''),
+            bairro: (data.bairro || '').trim(),
+            email: (data.email || '').trim().toLowerCase(),
+            telefone: String(data.telefone || '').split('/')[0].replace(/\D/g, ''),
+            situacao: (data.situacao || '').trim(),
+          });
+          return;
+        }
+      }
+    } catch {
+      // Os dois serviços falharam.
+    }
+
+    res.status(502).json({
+      error: 'Não foi possível consultar o CNPJ agora. Preencha os dados manualmente.',
+    });
   });
 
   app.get('/api/cep/:cep', async (req, res) => {
@@ -207,11 +235,42 @@ async function startServer() {
         });
         return;
       }
-
-      res.status(502).json({ error: 'Não foi possível consultar o CEP agora.' });
     } catch {
-      res.status(502).json({ error: 'Não foi possível consultar o CEP agora.' });
+      // ViaCEP fora do ar: tenta a BrasilAPI abaixo.
     }
+
+    // Plano B gratuito: BrasilAPI CEP v2.
+    try {
+      const fallback = await fetch(`https://brasilapi.com.br/api/cep/v2/${digits}`, {
+        headers: { Accept: 'application/json', 'User-Agent': 'cluis-web/1.0' },
+        signal: AbortSignal.timeout(5500),
+      });
+      if (fallback.status === 404) {
+        res.status(404).json({ error: 'CEP não encontrado.' });
+        return;
+      }
+      if (fallback.ok) {
+        const data = (await fallback.json()) as {
+          cep?: string;
+          street?: string;
+          neighborhood?: string;
+          city?: string;
+          state?: string;
+        };
+        res.json({
+          cep: (data.cep || digits).trim(),
+          logradouro: (data.street || '').trim(),
+          bairro: (data.neighborhood || '').trim(),
+          localidade: (data.city || '').trim(),
+          uf: (data.state || '').trim(),
+        });
+        return;
+      }
+    } catch {
+      // Os dois serviços falharam.
+    }
+
+    res.status(502).json({ error: 'Não foi possível consultar o CEP agora.' });
   });
 
   app.post('/api/chat', async (req, res) => {

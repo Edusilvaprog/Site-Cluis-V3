@@ -253,6 +253,23 @@ export function CommercialChatWidget() {
     longitude: number;
   } | null>(null);
   const [locating, setLocating] = useState(false);
+  // O tira-dúvidas com IA só aparece quando o servidor tem a chave do Gemini.
+  const [aiChatAvailable, setAiChatAvailable] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/chat/status')
+      .then((res) => (res.ok ? res.json() : { configured: false }))
+      .then((data: { configured?: boolean }) => {
+        if (active) setAiChatAvailable(Boolean(data.configured));
+      })
+      .catch(() => {
+        if (active) setAiChatAvailable(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const dockRef = useRef<HTMLDivElement | null>(null);
   const threadRef = useRef<HTMLDivElement | null>(null);
@@ -636,6 +653,8 @@ export function CommercialChatWidget() {
             transition={{ duration: 0.32, ease: FLUID_EASE }}
             className="flex max-w-[calc(100vw-1.5rem)] items-center gap-1.5 rounded-full border border-white/22 bg-[#071722]/95 p-1.5 shadow-[0_18px_44px_rgba(7,23,34,0.48),inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-xl"
           >
+            {aiChatAvailable && (
+            <>
             <MagneticDockControl
               icon={
                 chatOpen ? (
@@ -660,6 +679,8 @@ export function CommercialChatWidget() {
             />
 
             <span aria-hidden="true" className="h-5 w-px bg-white/16" />
+            </>
+            )}
 
             <MagneticDockControl
               icon={<WhatsAppBubbleSvg className="h-4.5 w-4.5 shrink-0" />}
