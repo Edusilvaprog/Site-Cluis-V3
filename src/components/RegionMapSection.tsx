@@ -11,7 +11,7 @@ import {
   computeMapCalloutLayout,
   type SvgViewBox,
 } from '../utils/mapLabelLayout';
-import { BlurReveal } from './FluidMotion';
+import { BlurReveal, SectionReveal } from './FluidMotion';
 import {
   FLUID_SPRING,
   mapPinCalloutVariants,
@@ -87,22 +87,26 @@ export function RegionMapSection() {
       id="atuacao"
       className="band-obsidian py-14 text-white sm:py-16 lg:py-20"
     >
-      <div className="mx-auto max-w-[1376px] px-4 sm:px-6 lg:px-8">
-        {/* Clean Editorial Header Row + High-Contrast Region Switcher */}
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-          <BlurReveal>
+      <SectionReveal className="mx-auto max-w-[1376px] px-4 sm:px-6 lg:px-8">
+        {/* Clean Editorial Header Row + Dynamic Flex-Wrap Region Switcher */}
+        <div className="flex flex-wrap items-end justify-between gap-4 lg:flex-nowrap lg:gap-5">
+          <BlurReveal className="min-w-0 flex-1">
             <p className="text-xs font-semibold tracking-[0.06em] uppercase text-[#8FC5E3]">
-              Cobertura comercial
+              Base principal de atuação
             </p>
             <h2 className="mt-1.5 font-display text-2xl font-bold tracking-[-0.025em] text-white sm:text-3xl lg:text-[34px]">
-              Presença ativa na Baixada Santista e no Vale do Ribeira.
+              Visitas presenciais na Baixada Santista e no Vale do Ribeira.
             </h2>
+            <p className="mt-1.5 max-w-[56ch] text-xs leading-relaxed text-[#B6D0DF] sm:text-sm">
+              Nossa rota principal de campo — com contato e solicitações de
+              orçamento abertos para empresas e clientes de qualquer localidade.
+            </p>
           </BlurReveal>
 
           <div
             role="tablist"
             aria-label="Selecionar região de atuação"
-            className="inline-flex w-fit items-center gap-1 rounded-2xl border border-white/14 bg-[#0D2434] p-1.5 shadow-[inset_0_2px_6px_rgba(0,0,0,0.3)]"
+            className="grid w-full grid-cols-2 items-center gap-1 rounded-2xl border border-white/14 bg-[#0D2434] p-1.5 shadow-[inset_0_2px_6px_rgba(0,0,0,0.3)] sm:inline-flex sm:w-fit"
           >
             {(
               [
@@ -118,7 +122,7 @@ export function RegionMapSection() {
                   role="tab"
                   aria-selected={active}
                   onClick={() => handleRegionSwitch(tab.id)}
-                  className={`relative inline-flex min-h-[40px] items-center gap-2 rounded-xl px-4 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors duration-150 sm:text-sm ${
+                  className={`relative inline-flex min-h-[42px] min-w-0 items-center justify-center gap-1 rounded-xl px-2 py-1.5 text-[11.5px] font-semibold whitespace-nowrap transition-colors duration-150 sm:gap-1.5 sm:px-4 sm:text-sm ${
                     active ? 'text-[#0B2231]' : 'text-[#C2D7E5] hover:text-white'
                   }`}
                 >
@@ -129,9 +133,9 @@ export function RegionMapSection() {
                       className="absolute inset-0 rounded-xl bg-white shadow-[0_6px_16px_rgba(0,0,0,0.28)]"
                     />
                   )}
-                  <span className="relative z-10">{tab.label}</span>
+                  <span className="relative z-10 truncate">{tab.label}</span>
                   <span
-                    className={`relative z-10 text-[11px] font-bold tabular-nums ${
+                    className={`relative z-10 shrink-0 text-[10.5px] font-bold tabular-nums sm:text-[11px] ${
                       active ? 'text-[#285E7B]' : 'text-[#89B4CC]'
                     }`}
                   >
@@ -143,10 +147,10 @@ export function RegionMapSection() {
           </div>
         </div>
 
-        {/* Expanded Visualization-First Workspace: Compact Selector (4 cols) + Wide Map Canvas (8 cols) */}
-        <div className="mt-7 grid grid-cols-1 overflow-hidden rounded-3xl border border-white/14 bg-[#0B202F] shadow-[0_24px_60px_rgba(2,10,16,0.5)] lg:grid-cols-12 lg:items-stretch">
-          {/* Left Panel: Clean City Filter + Complete Municipality Selector Only */}
-          <div className="flex flex-col border-b border-white/10 p-5 sm:p-6 lg:col-span-4 lg:border-r lg:border-b-0">
+        {/* Responsive Workspace: Clean Map + Aligned 2-Col City Grid on Mobile, 4-Col Picker + 8-Col Map on Desktop */}
+        <div className="mt-6 grid grid-cols-1 overflow-hidden rounded-2xl border border-white/14 bg-[#0B202F] shadow-[0_24px_60px_rgba(2,10,16,0.5)] sm:mt-7 sm:rounded-3xl lg:grid-cols-12 lg:items-stretch">
+          {/* City Filter + Municipality Selector (Below Map on Mobile/Tablet, Left Sidebar on Desktop) */}
+          <div className="order-2 flex flex-col border-t border-white/10 p-4 sm:p-6 lg:order-1 lg:col-span-4 lg:border-t-0 lg:border-r">
             <div className="flex flex-1 flex-col">
               <div className="flex items-center justify-between gap-2">
                 <div className="inline-flex items-center gap-2">
@@ -154,7 +158,7 @@ export function RegionMapSection() {
                     className="h-4 w-4 text-[#8FC5E3]"
                     aria-hidden="true"
                   />
-                  <h3 className="font-display text-base font-semibold text-white">
+                  <h3 className="font-display text-sm font-semibold text-white sm:text-base">
                     Escolha uma cidade
                   </h3>
                 </div>
@@ -163,8 +167,8 @@ export function RegionMapSection() {
                 </span>
               </div>
 
-              {/* Practical Municipality Filter (Search Any of the 32 Cities Instantly) */}
-              <div className="relative mt-3.5">
+              {/* Practical Municipality Filter */}
+              <div className="relative mt-3">
                 <Search
                   className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[#89AFC4]"
                   aria-hidden="true"
@@ -175,22 +179,25 @@ export function RegionMapSection() {
                   onChange={(e) => setCityQuery(e.target.value)}
                   placeholder={`Buscar em ${region.title}...`}
                   aria-label={`Filtrar cidades em ${region.title}`}
-                  className="w-full rounded-xl border border-white/12 bg-[#071824] py-2.5 pr-8 pl-9 text-xs text-white placeholder:text-[#7FA4BA] transition-colors focus:border-[#8FC5E3] focus:outline-none"
+                  className="min-h-[42px] w-full rounded-xl border border-white/12 bg-[#071824] py-2 pr-9 pl-9 text-xs text-white placeholder:text-[#7FA4BA] transition-colors focus:border-[#8FC5E3] focus:outline-none"
                 />
                 {cityQuery && (
                   <button
                     type="button"
                     onClick={() => setCityQuery('')}
                     aria-label="Limpar busca de cidade"
-                    className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-full p-0.5 text-[#89AFC4] hover:text-white"
+                    className="absolute top-1/2 right-2 -translate-y-1/2 rounded-full p-1 text-[#89AFC4] hover:text-white"
                   >
                     <X className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
                 )}
               </div>
 
-              {/* Complete Scroll-Safe City Grid (Shows All 9 Baixada or All 23 Vale Municipalities) */}
-              <div className="mt-4 grid max-h-[388px] grid-cols-2 gap-2 overflow-y-auto pr-0.5">
+              {/* Mobile (< md): Dynamic Non-Truncating Flex-Wrap Cities · Tablet (md): 4-Col Grid · Desktop (lg): 2-Col Grid */}
+              <div
+                data-testid="region-city-list"
+                className="mt-3.5 flex max-h-[248px] flex-wrap content-start gap-2 overflow-y-auto pr-0.5 md:grid md:max-h-[220px] md:grid-cols-4 lg:max-h-[388px] lg:grid-cols-2"
+              >
                 {filteredCities.length > 0 ? (
                   filteredCities.map((city) => {
                     const isSelected = selectedCity === city.name;
@@ -204,7 +211,7 @@ export function RegionMapSection() {
                         onClick={() => setSelectedCity(city.name)}
                         onMouseEnter={() => setHoveredCity(city.name)}
                         onMouseLeave={() => setHoveredCity(null)}
-                        className={`relative flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border px-2.5 py-2 text-center text-[12.5px] transition-colors duration-150 ${
+                        className={`relative flex min-h-[40px] max-w-full flex-[1_0_auto] items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-center text-[12.5px] transition-colors duration-150 md:min-w-0 md:flex-none md:px-2.5 ${
                           isSelected
                             ? 'border-[#EA7317] bg-[#EA7317] font-semibold text-white shadow-[0_6px_16px_rgba(234,115,23,0.28)]'
                             : isHovered
@@ -223,7 +230,7 @@ export function RegionMapSection() {
                     );
                   })
                 ) : (
-                  <p className="col-span-2 py-6 text-center text-xs text-[#9ABBD0]">
+                  <p className="w-full py-4 text-center text-xs text-[#9ABBD0] md:col-span-4 lg:col-span-2">
                     Nenhuma cidade encontrada para &ldquo;{cityQuery}&rdquo;.
                   </p>
                 )}
@@ -231,20 +238,20 @@ export function RegionMapSection() {
             </div>
           </div>
 
-          {/* Right Panel: Expansive Interactive Map Visualization (8 Columns) */}
-          <div className="cartographic-grid relative flex min-h-[440px] flex-col bg-[#06141E] lg:col-span-8 lg:min-h-[500px]">
-            {/* Minimal Top Visualization Mode Bar */}
-            <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-white/10 bg-[#091D2B]/90 px-5 py-3 text-xs">
+          {/* Interactive Map Visualization (Top on Mobile & Tablet, Right 8 Columns on Desktop) */}
+          <div className="cartographic-grid relative order-1 flex min-h-[300px] flex-col bg-[#06141E] sm:min-h-[400px] lg:order-2 lg:col-span-8 lg:min-h-[500px]">
+            {/* Dynamic Flex-Wrap Top Visualization Mode Bar */}
+            <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-white/10 bg-[#091D2B]/90 px-3.5 py-2.5 text-xs sm:px-5 sm:py-3">
               <div
                 role="group"
                 aria-label="Modo de visualização do mapa"
-                className="inline-flex items-center rounded-xl border border-white/14 bg-[#06131C] p-1"
+                className="inline-flex max-w-full flex-wrap items-center rounded-xl border border-white/14 bg-[#06131C] p-1"
               >
                 <button
                   type="button"
                   onClick={() => setMapViewMode('regional')}
                   aria-pressed={mapViewMode === 'regional'}
-                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${
+                  className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors sm:px-3 ${
                     mapViewMode === 'regional'
                       ? 'bg-white text-[#0D2534]'
                       : 'text-[#B8D9EA] hover:text-white'
@@ -256,7 +263,7 @@ export function RegionMapSection() {
                   type="button"
                   onClick={() => setMapViewMode('google')}
                   aria-pressed={mapViewMode === 'google'}
-                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${
+                  className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors sm:px-3 ${
                     mapViewMode === 'google'
                       ? 'bg-white text-[#0D2534]'
                       : 'text-[#B8D9EA] hover:text-white'
@@ -266,16 +273,16 @@ export function RegionMapSection() {
                 </button>
               </div>
 
-              <span className="inline-flex items-center gap-2 text-xs font-medium text-[#D2E4EF]">
+              <span className="inline-flex min-w-0 items-center gap-1.5 text-xs font-medium text-[#D2E4EF]">
                 <MapPin
-                  className={`h-3.5 w-3.5 ${
+                  className={`h-3.5 w-3.5 shrink-0 ${
                     hoveredCity && hoveredCity !== selectedCity
                       ? 'text-[#A8D1E7]'
                       : 'text-[#EA7317]'
                   }`}
                   aria-hidden="true"
                 />
-                <span>
+                <span className="truncate">
                   {hoveredCity ? 'Visualizando:' : 'Selecionada:'}{' '}
                   <strong
                     data-testid="map-display-city"
@@ -446,14 +453,14 @@ export function RegionMapSection() {
                   </motion.svg>
                 </AnimatePresence>
 
-                <span className="pointer-events-none absolute right-5 bottom-3.5 text-[11px] font-medium text-[#8EB3C9]">
+                <span className="pointer-events-none absolute inset-x-4 bottom-3 text-right text-[11px] font-medium text-[#8EB3C9] sm:right-5">
                   Clique em qualquer município no mapa
                 </span>
               </div>
             )}
           </div>
         </div>
-      </div>
+      </SectionReveal>
     </section>
   );
 }

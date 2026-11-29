@@ -100,16 +100,30 @@ export function normalizeCityName(value: string): string {
     .trim();
 }
 
+export function formatCityWithUf(rawCity: string, rawUf?: string): string {
+  const city = rawCity.trim();
+  if (!city) return '';
+  const uf = (rawUf ?? '').trim().toUpperCase();
+  if (!uf || city.toUpperCase().endsWith(`- ${uf}`) || city.toUpperCase().endsWith(`/${uf}`)) {
+    return city;
+  }
+  return `${city} - ${uf}`;
+}
+
 export function matchRegionalCity(
   rawCity: string,
   allowedCities: string[],
+  uf?: string,
 ): string {
   const normalizedTarget = normalizeCityName(rawCity);
   if (!normalizedTarget) return '';
   const exact = allowedCities.find(
     (city) => normalizeCityName(city) === normalizedTarget,
   );
-  return exact ?? 'Outra cidade da região';
+  if (exact) {
+    return formatCityWithUf(exact, uf || 'SP');
+  }
+  return formatCityWithUf(rawCity, uf);
 }
 
 export function formatCompanyDisplayName(
@@ -171,17 +185,18 @@ export function validateQuoteRequest(draft: B2BQuoteDraft): QuoteValidationError
       'Selecione ao menos uma fábrica ou informe os produtos para cotação.';
   }
 
+  // CNPJ is visible and optional; only validate if user partially typed digits
   const cnpjDigits = draft.cnpj.replace(/\D/g, '');
-  if (cnpjDigits.length !== 14) {
-    errors.cnpj = 'Informe um CNPJ válido com 14 números.';
+  if (cnpjDigits.length > 0 && cnpjDigits.length !== 14) {
+    errors.cnpj = 'CNPJ incompleto. Informe os 14 números ou deixe em branco.';
   }
 
   if (draft.companyName.trim().length < 2) {
-    errors.companyName = 'Informe o nome ou razão social da empresa.';
+    errors.companyName = 'Informe seu nome ou o nome da empresa.';
   }
 
-  if (!draft.city.trim()) {
-    errors.city = 'Selecione a cidade da empresa.';
+  if (draft.city.trim().length < 2) {
+    errors.city = 'Informe sua cidade e estado (ex.: Santos - SP).';
   }
 
   const phoneDigits = draft.whatsapp.replace(/\D/g, '');
@@ -208,7 +223,7 @@ export function hasValidationErrors(errors: QuoteValidationErrors): boolean {
 }
 
 export interface QuoteChecklistStep {
-  id: 'escopo' | 'cnpj' | 'empresa' | 'cidade' | 'contato';
+  id: 'escopo' | 'empresa' | 'cidade' | 'contato';
   label: string;
   completed: boolean;
   targetFieldId: string;
@@ -228,7 +243,6 @@ export function getQuoteProgress(draft: B2BQuoteDraft): QuoteProgressSummary {
     draft.selectedBrands.length > 0 ||
     (draft.quoteItems ?? []).length > 0 ||
     draft.itemsDescription.trim().length > 0;
-  const cnpjCompleted = draft.cnpj.replace(/\D/g, '').length === 14;
   const companyCompleted = draft.companyName.trim().length >= 2;
   const cityCompleted = draft.city.trim().length >= 2;
   const contactCompleted =
@@ -242,14 +256,8 @@ export function getQuoteProgress(draft: B2BQuoteDraft): QuoteProgressSummary {
       targetFieldId: 'quote-step-scope',
     },
     {
-      id: 'cnpj',
-      label: 'CNPJ',
-      completed: cnpjCompleted,
-      targetFieldId: 'quote-cnpj',
-    },
-    {
       id: 'empresa',
-      label: 'empresa',
+      label: 'nome ou empresa',
       completed: companyCompleted,
       targetFieldId: 'quote-company-name',
     },

@@ -30,16 +30,16 @@ test('formatCnpjInput and formatPhoneInput format Brazilian masks cleanly', () =
   assert.equal(isValidEmail('invalido@'), false);
 });
 
-test('formatCepInput, matchRegionalCity and formatCompanyDisplayName normalize API data', () => {
+test('formatCepInput, matchRegionalCity and formatCompanyDisplayName normalize API data for any Brazilian city', () => {
   assert.equal(formatCepInput('11700100'), '11700-100');
   assert.equal(formatCepInput('11700'), '11700');
   assert.equal(
-    matchRegionalCity('SAO VICENTE', ['Santos', 'São Vicente', 'Praia Grande']),
-    'São Vicente',
+    matchRegionalCity('SAO VICENTE', ['Santos', 'São Vicente', 'Praia Grande'], 'SP'),
+    'São Vicente - SP',
   );
   assert.equal(
-    matchRegionalCity('Campinas', ['Santos', 'São Vicente']),
-    'Outra cidade da região',
+    matchRegionalCity('Curitiba', ['Santos', 'São Vicente'], 'PR'),
+    'Curitiba - PR',
   );
   assert.equal(
     formatCompanyDisplayName('', 'DEPOSITO PRAIA SUL LTDA'),
@@ -66,53 +66,66 @@ test('addQuoteLineItem and removeQuoteLineItem deduplicate items without quantit
   assert.equal(removed.length, 0);
 });
 
-test('validateQuoteRequest enforces CNPJ, company, city, WhatsApp, email, and scope', () => {
+test('validateQuoteRequest treats CNPJ as optional and accepts any city in Brazil', () => {
   const emptyErrors = validateQuoteRequest(DEFAULT_QUOTE_DRAFT);
   assert.equal(hasValidationErrors(emptyErrors), true);
   assert.ok(emptyErrors.scope);
-  assert.ok(emptyErrors.cnpj);
+  assert.equal(emptyErrors.cnpj, undefined);
   assert.ok(emptyErrors.companyName);
   assert.ok(emptyErrors.city);
   assert.ok(emptyErrors.whatsapp);
   assert.ok(emptyErrors.email);
 
-  const validDraft = {
+  // Valid without CNPJ for any city in Brazil
+  const validWithoutCnpj = {
     ...DEFAULT_QUOTE_DRAFT,
     selectedBrands: ['soprano' as const],
-    cnpj: '52.400.807/0001-15',
-    companyName: 'Casa das Ferragens Santos',
-    city: 'Santos',
-    whatsapp: '(13) 99804-5406',
-    email: 'compras@ferragenssantos.com.br',
+    cnpj: '',
+    companyName: 'Casa das Ferragens Curitiba',
+    city: 'Curitiba - PR',
+    whatsapp: '(41) 99804-5406',
+    email: 'compras@ferragenscuritiba.com.br',
   };
-  assert.equal(hasValidationErrors(validateQuoteRequest(validDraft)), false);
+  assert.equal(hasValidationErrors(validateQuoteRequest(validWithoutCnpj)), false);
+
+  // Partial invalid CNPJ triggers helpful error
+  const partialCnpjErrors = validateQuoteRequest({
+    ...validWithoutCnpj,
+    cnpj: '52.400.807',
+  });
+  assert.ok(partialCnpjErrors.cnpj);
+
+  // Complete 14-digit CNPJ succeeds
+  const fullCnpjErrors = validateQuoteRequest({
+    ...validWithoutCnpj,
+    cnpj: '52.400.807/0001-15',
+  });
+  assert.equal(hasValidationErrors(fullCnpjErrors), false);
 });
 
-test('getQuoteProgress tracks all 5 mandatory milestones cleanly', () => {
+test('getQuoteProgress tracks all 4 mandatory milestones cleanly with optional CNPJ', () => {
   const initial = getQuoteProgress(DEFAULT_QUOTE_DRAFT);
   assert.equal(initial.percent, 0);
   assert.equal(initial.completedCount, 0);
-  assert.equal(initial.totalCount, 5);
+  assert.equal(initial.totalCount, 4);
   assert.equal(initial.isReady, false);
 
   const partial = getQuoteProgress({
     ...DEFAULT_QUOTE_DRAFT,
     selectedBrands: ['roma'],
-    cnpj: '52.400.807/0001-15',
     companyName: 'Casa de Tintas Litoral',
-    city: 'Praia Grande',
+    city: 'São Paulo - SP',
   });
-  assert.equal(partial.completedCount, 4);
-  assert.equal(partial.percent, 80);
+  assert.equal(partial.completedCount, 3);
+  assert.equal(partial.percent, 75);
   assert.ok(partial.statusHeadline.includes('WhatsApp e e-mail'));
 
   const ready = getQuoteProgress({
     ...DEFAULT_QUOTE_DRAFT,
     selectedBrands: ['roma'],
-    cnpj: '52.400.807/0001-15',
     companyName: 'Casa de Tintas Litoral',
-    city: 'Praia Grande',
-    whatsapp: '(13) 99804-5406',
+    city: 'São Paulo - SP',
+    whatsapp: '(11) 99804-5406',
     email: 'compras@tintaslitoral.com.br',
   });
   assert.equal(ready.percent, 100);

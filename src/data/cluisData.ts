@@ -341,9 +341,9 @@ export const PRODUCT_LINES: ProductLine[] = [
 export const FAQS: FaqItem[] = [
   {
     id: 'quem-pode-comprar',
-    question: 'Quem pode abrir cadastro e comprar com a Cluis?',
+    question: 'Quem pode solicitar cotação e comprar com a Cluis?',
     answer:
-      'Atendemos exclusivamente empresas com CNPJ e Inscrição Estadual ativa — depósitos, casas de tintas, ferragens, elétricas, marcenarias e serralherias da Baixada Santista e do Vale do Ribeira.',
+      'Qualquer empresa ou comprador pode entrar em contato e solicitar cotação conosco — atendemos presencialmente a Baixada Santista e o Vale do Ribeira e recebemos solicitações de todas as cidades do Brasil. Para faturamento direto nas fábricas, orientamos o cadastro com CNPJ.',
   },
   {
     id: 'faturamento',

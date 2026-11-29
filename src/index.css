@@ -91,6 +91,271 @@
   display: none;
 }
 
+.product-snap-track {
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: none;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y;
+}
+
+/* ============================================================================
+   Full-Bleed Infinite Portfolio Brand Carousel — Immersive Floating Ribbon
+   ============================================================================ */
+.brand-carousel {
+  --brand-slot: 256px;
+  --brand-gap: 84px;
+  --marquee-duration: 66s;
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  background: linear-gradient(180deg, #EDF3F7 0%, #E7EDF2 52%, #E2EBF2 100%);
+  border-top: 1px solid rgba(255, 255, 255, 0.72);
+  border-bottom: 1px solid #C8D6E1;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 14px 32px -18px rgba(11, 34, 49, 0.22);
+  padding-block: 20px;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.brand-marquee-viewport {
+  width: 100%;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 6%,
+    #000 94%,
+    transparent
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 6%,
+    #000 94%,
+    transparent
+  );
+}
+
+.brand-marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: brand-loop var(--marquee-duration) linear infinite;
+}
+
+.brand-marquee-track:hover,
+.brand-marquee-track:focus-within {
+  animation-play-state: paused;
+}
+
+.brand-marquee-group {
+  display: grid;
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: var(--brand-slot);
+  gap: var(--brand-gap);
+  padding-right: var(--brand-gap);
+  flex: 0 0 auto;
+}
+
+.brand-carousel .brand-marquee-item {
+  position: relative;
+  container-type: inline-size;
+  display: grid;
+  place-items: center;
+  width: var(--brand-slot);
+  height: 92px;
+  background: transparent;
+  border: 0;
+  border-radius: 14px;
+  box-shadow: none;
+  transition:
+    transform 260ms var(--t-ease-expo),
+    opacity 200ms ease;
+}
+
+.brand-carousel .brand-marquee-item::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 6px -10px;
+  border-radius: 9999px;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 255, 255, 0.72) 0%,
+    rgba(255, 255, 255, 0.24) 55%,
+    transparent 76%
+  );
+  opacity: 0;
+  transform: scale(0.92);
+  transition:
+    opacity 260ms var(--t-ease-expo),
+    transform 260ms var(--t-ease-expo);
+}
+
+.brand-carousel .brand-marquee-item:hover,
+.brand-carousel .brand-marquee-item:focus-visible {
+  transform: translateY(-4px) scale(1.04);
+}
+
+.brand-carousel .brand-marquee-item:hover::before,
+.brand-carousel .brand-marquee-item:focus-visible::before {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.brand-carousel .represented-logo {
+  --logo-ratio: 1;
+  --logo-scale: 1;
+  --logo-height: min(37px, 15cqw);
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  place-self: center;
+  width: calc(var(--logo-height) * var(--logo-ratio) * var(--logo-scale));
+  max-width: 100%;
+  height: auto;
+  margin: 0;
+  will-change: transform;
+  animation: brand-float 4.8s ease-in-out var(--float-delay, 0s) infinite;
+}
+
+.brand-marquee-track:hover .represented-logo,
+.brand-marquee-track:focus-within .represented-logo {
+  animation-play-state: paused;
+}
+
+/* Harmonized optical ratios slightly scaled up (~15%) for immersive full-bleed presence:
+   Roma ~195x46px, Soprano ~234x33px, Carbografite ~263x44px */
+.brand-carousel .represented-logo--roma {
+  --logo-ratio: 4.26;
+  --logo-scale: 1.24;
+}
+
+.brand-carousel .represented-logo--soprano {
+  --logo-ratio: 7.04;
+  --logo-scale: 0.90;
+}
+
+.brand-carousel .represented-logo--carbografite {
+  --logo-ratio: 6.02;
+  --logo-scale: 1.18;
+  max-width: calc(100% + 14px);
+}
+
+.brand-carousel .represented-logo > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: none;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+
+@keyframes brand-loop {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes brand-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -4px, 0);
+  }
+}
+
+@media (max-width: 1024px) {
+  .brand-carousel {
+    --brand-slot: 236px;
+    --brand-gap: 68px;
+    --marquee-duration: 58s;
+    padding-block: 18px;
+  }
+
+  .brand-carousel .brand-marquee-item {
+    height: 86px;
+  }
+
+  .brand-carousel .represented-logo {
+    --logo-height: min(35px, 14.8cqw);
+  }
+}
+
+@media (max-width: 768px) {
+  .brand-carousel {
+    --brand-slot: 214px;
+    --brand-gap: 54px;
+    --marquee-duration: 52s;
+    padding-block: 16px;
+  }
+
+  .brand-carousel .brand-marquee-item {
+    height: 80px;
+  }
+
+  .brand-carousel .represented-logo {
+    --logo-height: min(32px, 14.8cqw);
+  }
+}
+
+@media (max-width: 480px) {
+  .brand-carousel {
+    --brand-slot: 188px;
+    --brand-gap: 40px;
+    --marquee-duration: 46s;
+    padding-block: 14px;
+  }
+
+  .brand-carousel .brand-marquee-item {
+    height: 74px;
+  }
+
+  .brand-carousel .represented-logo {
+    --logo-height: min(29px, 15cqw);
+  }
+
+  .brand-marquee-viewport {
+    -webkit-mask-image: linear-gradient(
+      90deg,
+      transparent,
+      #000 5%,
+      #000 95%,
+      transparent
+    );
+    mask-image: linear-gradient(
+      90deg,
+      transparent,
+      #000 5%,
+      #000 95%,
+      transparent
+    );
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-marquee-track,
+  .brand-carousel .represented-logo {
+    animation-play-state: paused !important;
+  }
+
+  .brand-marquee-viewport {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
+
 .cartographic-grid {
   background-image:
     linear-gradient(to right, rgba(168, 209, 231, 0.055) 1px, transparent 1px),
@@ -185,3 +450,115 @@
     transform: none;
   }
 }
+
+/* ============================================================================
+   Official Google Identity Services Button Styling
+   ============================================================================ */
+.gsi-material-button {
+  -moz-user-select: none;
+  -webkit-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+  background-color: #FFFFFF;
+  background-image: none;
+  border: 1px solid #747775;
+  border-radius: 10px;
+  box-sizing: border-box;
+  color: #1F1F1F;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  height: 44px;
+  letter-spacing: 0.15px;
+  outline: none;
+  overflow: hidden;
+  padding: 0 16px;
+  position: relative;
+  text-align: center;
+  transition: background-color 0.2s, border-color 0.2s, box-shadow 0.2s;
+  vertical-align: middle;
+  white-space: nowrap;
+  width: auto;
+  max-width: 360px;
+  min-width: min-content;
+}
+
+.gsi-material-button:hover:not(:disabled) {
+  box-shadow: 0 1px 3px rgba(60, 64, 67, 0.25);
+  background-color: #F8FAFC;
+  border-color: #5E6266;
+}
+
+.gsi-material-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.gsi-material-button .gsi-material-button-content-wrapper {
+  align-items: center;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  height: 100%;
+  justify-content: center;
+  position: relative;
+  width: 100%;
+  gap: 10px;
+}
+
+.gsi-material-button .gsi-material-button-icon {
+  height: 20px;
+  min-width: 20px;
+  width: 20px;
+}
+
+.gsi-material-button .gsi-material-button-contents {
+  flex-grow: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: top;
+}
+
+/* ============================================================================
+   Executive Print / Save-as-PDF Rules for Commercial Quote Report
+   ============================================================================ */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+
+  body {
+    background: #FFFFFF !important;
+    color: #0D2534 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  .cluis-print-sheet,
+  .cluis-print-sheet * {
+    visibility: visible !important;
+  }
+
+  .cluis-print-sheet {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    margin: 0 !important;
+    background: #FFFFFF !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+}
+

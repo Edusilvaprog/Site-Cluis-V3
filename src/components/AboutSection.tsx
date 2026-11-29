@@ -1,12 +1,8 @@
 import { motion } from 'framer-motion';
 import { Factory, Handshake, MapPinned } from 'lucide-react';
 import { MEDIA_ASSETS } from '../data/cluisData';
-import { BlurReveal, SpotlightSurface } from './FluidMotion';
-import {
-  FLUID_EASE,
-  TACTILE_SPRING,
-  VIEWPORT_CONFIG,
-} from './MotionPrimitives';
+import { BlurReveal, SectionReveal, SpotlightSurface } from './FluidMotion';
+import { TACTILE_SPRING } from './MotionPrimitives';
 
 const ABOUT_PILLARS = [
   {
@@ -28,29 +24,20 @@ const ABOUT_PILLARS = [
 
 export function AboutSection() {
   return (
-    <section
-      id="quem-somos"
-      className="band-ice py-14 sm:py-16 lg:py-20"
-    >
-      <div className="mx-auto max-w-[1280px] px-4 sm:px-8 lg:px-10">
-        {/* Top Row: Large Background-Free Transparent Cluis Logo + Authentic Story */}
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center lg:gap-12">
-          <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={VIEWPORT_CONFIG}
-            transition={{ duration: 0.44, ease: FLUID_EASE }}
-            className="flex items-center justify-center py-4 lg:col-span-4"
-          >
+    <section id="quem-somos" className="band-ice py-14 sm:py-16 lg:py-20">
+      <SectionReveal className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-10">
+        {/* Top Row: Aligned Cluis Logo + Authentic Story */}
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-12 md:items-center md:gap-8 lg:gap-12">
+          <div className="flex items-center justify-center py-2 md:col-span-4 md:py-4">
             <img
               src={MEDIA_ASSETS.logoCluis}
               alt="Cluis Representações Comerciais"
               data-testid="about-cluis-logo"
-              className="h-28 w-auto object-contain sm:h-32 lg:h-[144px]"
+              className="h-24 w-auto object-contain sm:h-28 md:h-32 lg:h-[144px]"
             />
-          </motion.div>
+          </div>
 
-          <div className="lg:col-span-8">
+          <div className="md:col-span-8">
             <BlurReveal>
               <p className="font-mono text-xs font-semibold uppercase tracking-[0.08em] text-[#285E7B]">
                 Quem somos
@@ -60,13 +47,7 @@ export function AboutSection() {
               </h2>
             </BlurReveal>
 
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={VIEWPORT_CONFIG}
-              transition={{ duration: 0.42, delay: 0.08, ease: FLUID_EASE }}
-              className="mt-4 max-w-3xl space-y-3 text-sm leading-[1.7] text-[#3B505E] sm:text-[15.5px]"
-            >
+            <div className="mt-4 max-w-3xl space-y-3 text-sm leading-[1.7] text-[#3B505E] sm:text-[15.5px]">
               <p>
                 À frente da Cluis Representações, Carlos soma mais de 15 anos de estrada
                 no mercado de materiais de construção, tintas, ferragens e elétrica —
@@ -74,58 +55,63 @@ export function AboutSection() {
                 atendimento próximo e consultivo para o dia a dia do lojista.
               </p>
               <p>
-                Representamos oficialmente a Roma Pincéis, a Soprano e a Carbografite na
-                Baixada Santista e no Vale do Ribeira, conectando empresas com CNPJ e
-                Inscrição Estadual diretamente às indústrias, da cotação até a chegada da
-                mercadoria.
+                Representamos oficialmente a Roma Pincéis, a Soprano e a Carbografite —
+                com base presencial na Baixada Santista e no Vale do Ribeira e
+                atendimento comercial aberto para clientes e empresas de todo o Brasil,
+                da cotação até a chegada da mercadoria.
               </p>
-            </motion.div>
+            </div>
           </div>
         </div>
 
-        {/* Bottom Row: 3 Elevated Interactive Pillar Blocks with Crisp Icons & Hover Scale */}
-        <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-3">
+        {/* Bottom Row: Dynamic Flex-Wrap Pillars on Mobile -> 3-Col Grid on Tablet & Desktop */}
+        <div
+          data-testid="about-pillars-deck"
+          className="mt-8 flex flex-wrap gap-4 md:mt-10 md:grid md:grid-cols-3 md:gap-5"
+        >
           {ABOUT_PILLARS.map((pillar, idx) => {
             const Icon = pillar.icon;
             return (
-              <motion.article
+              <SectionReveal
                 key={pillar.title}
-                initial={{ opacity: 0, y: 24, scale: 0.985 }}
-                whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                whileHover={{ scale: 1.015, y: -3 }}
-                viewport={VIEWPORT_CONFIG}
-                transition={{
-                  duration: 0.42,
-                  delay: idx * 0.08,
-                  ease: FLUID_EASE,
-                }}
-                className="flex"
+                delay={idx * 0.06}
+                yOffset={18}
+                className="flex min-w-0 flex-[1_1_240px] md:flex-none"
               >
-                <SpotlightSurface
-                  tone="light"
-                  className="cluis-block cluis-block-interactive group flex w-full flex-col justify-between rounded-2xl p-6"
+                <motion.article
+                  whileHover={{ scale: 1.015, y: -3 }}
+                  whileTap={{ scale: 0.99 }}
+                  transition={TACTILE_SPRING}
+                  className="flex w-full min-w-0"
                 >
-                  <div className="relative z-10">
-                    <motion.span
-                      whileHover={{ scale: 1.08 }}
-                      transition={TACTILE_SPRING}
-                      className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#EAF3F8] text-[#285E7B] ring-1 ring-[#D1E1EC] transition-colors duration-200 group-hover:bg-[#0D2534] group-hover:text-white group-hover:ring-[#0D2534]"
-                    >
-                      <Icon className="h-5 w-5" aria-hidden="true" />
-                    </motion.span>
-                    <h3 className="mt-4 font-display text-base font-bold text-[#0D2534] sm:text-[17px]">
-                      {pillar.title}
-                    </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-[#425663]">
-                      {pillar.body}
-                    </p>
-                  </div>
-                </SpotlightSurface>
-              </motion.article>
+                  <SpotlightSurface
+                    tone="light"
+                    className="cluis-block cluis-block-interactive group flex w-full min-w-0 flex-col justify-between rounded-2xl p-5 sm:p-6"
+                  >
+                    <div className="relative z-10 min-w-0">
+                      <div className="flex items-center gap-3 md:block">
+                        <motion.span
+                          whileHover={{ scale: 1.08 }}
+                          transition={TACTILE_SPRING}
+                          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#0D2534] text-[#A8D1E7] shadow-[0_8px_18px_rgba(13,37,52,0.22)] transition-colors duration-200 group-hover:bg-[#285E7B] group-hover:text-white md:h-11 md:w-11"
+                        >
+                          <Icon className="h-5 w-5" aria-hidden="true" />
+                        </motion.span>
+                        <h3 className="font-display text-base font-bold text-[#0D2534] sm:text-[17px] md:mt-4">
+                          {pillar.title}
+                        </h3>
+                      </div>
+                      <p className="mt-2.5 text-sm leading-relaxed text-[#425663] md:mt-2">
+                        {pillar.body}
+                      </p>
+                    </div>
+                  </SpotlightSurface>
+                </motion.article>
+              </SectionReveal>
             );
           })}
         </div>
-      </div>
+      </SectionReveal>
     </section>
   );
 }

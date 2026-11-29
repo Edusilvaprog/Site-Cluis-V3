@@ -17,16 +17,13 @@ import { TopBar } from './components/TopBar';
 import { HeroSection } from './components/HeroSection';
 import { ProductCarouselSection } from './components/ProductCarouselSection';
 import { BrandsSection } from './components/BrandsSection';
+import { BrandMarqueeStrip } from './components/BrandMarqueeStrip';
 import { RegionMapSection } from './components/RegionMapSection';
 import { QuoteSection } from './components/QuoteSection';
 import { AboutSection } from './components/AboutSection';
 import { FaqAndContactSection } from './components/FaqAndContactSection';
-import {
-  LineDetailModal,
-  type LineModalViewMode,
-} from './components/LineDetailModal';
+import { LineDetailModal } from './components/LineDetailModal';
 import { CommercialChatWidget } from './components/CommercialChatWidget';
-import { ScrollProgressBar } from './components/MotionPrimitives';
 import { scrollToSectionId, useSmoothScroll } from './hooks/useSmoothScroll';
 
 export default function App() {
@@ -34,7 +31,6 @@ export default function App() {
 
   const [activeCarouselBrand, setActiveCarouselBrand] = useState<BrandId>('roma');
   const [inspectedLine, setInspectedLine] = useState<ProductLine | null>(null);
-  const [inspectedMode, setInspectedMode] = useState<LineModalViewMode>('photo');
   const [quoteDraft, setQuoteDraft] = useState<B2BQuoteDraft>(DEFAULT_QUOTE_DRAFT);
   const [mapsQuotaExceeded, setMapsQuotaExceeded] = useState(false);
 
@@ -61,7 +57,7 @@ export default function App() {
 
   const handleResetDraft = () => {
     setQuoteDraft(DEFAULT_QUOTE_DRAFT);
-    toast('Formulário de cotação limpo.');
+    toast('Proposta de cotação limpa.');
   };
 
   const handleExploreBrandInCarousel = (brandId: BrandId) => {
@@ -83,13 +79,13 @@ export default function App() {
         quoteItems: nextItems,
       };
     });
-    toast.success(`${line.name} adicionada ao orçamento.`);
+    toast.success(`${line.name} adicionada à cotação.`);
     window.setTimeout(() => scrollToSection('cotacao'), 120);
   };
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen bg-white text-[#1C2E3A]">
+      <div className="min-h-screen w-full overflow-x-clip bg-white text-[#1C2E3A]">
         {mapsQuotaExceeded && (
           <div className="sticky top-0 z-50 border-b border-amber-200 bg-amber-50 px-4 py-2.5 text-center text-xs text-amber-900 shadow-sm md:text-sm">
             <span>
@@ -106,7 +102,6 @@ export default function App() {
             </span>
           </div>
         )}
-        <ScrollProgressBar />
 
         <a
           href="#conteudo-principal"
@@ -128,16 +123,13 @@ export default function App() {
 
         <TopBar />
 
-        <main id="conteudo-principal">
+        <main id="conteudo-principal" className="w-full min-w-0">
           <HeroSection />
 
           <ProductCarouselSection
             activeBrand={activeCarouselBrand}
             onSelectBrand={setActiveCarouselBrand}
-            onInspectLine={(line, mode = 'photo') => {
-              setInspectedMode(mode);
-              setInspectedLine(line);
-            }}
+            onInspectLine={setInspectedLine}
           />
 
           <BrandsSection
@@ -145,6 +137,8 @@ export default function App() {
           />
 
           <RegionMapSection />
+
+          <BrandMarqueeStrip />
 
           <QuoteSection
             draft={quoteDraft}
@@ -159,7 +153,6 @@ export default function App() {
 
         <LineDetailModal
           line={inspectedLine}
-          initialViewMode={inspectedMode}
           onClose={() => setInspectedLine(null)}
           onRequestQuoteForLine={handleRequestQuoteForLine}
         />

@@ -1,21 +1,13 @@
-import { Suspense, lazy, useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Box, Image as ImageIcon, Loader2, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { BRANDS, type BrandId, type ProductLine } from '../data/cluisData';
-import { getProduct3DSpec } from '../utils/product3dSpecs';
 import { CheckDrawSvg, QuoteDocSvg } from './CluisIcons';
 import { FLUID_EASE, FLUID_SPRING, TACTILE_SPRING } from './MotionPrimitives';
 import { SafeImage } from './SafeImage';
 
-const Product3DViewer = lazy(() =>
-  import('./Product3DViewer').then((m) => ({ default: m.Product3DViewer })),
-);
-
-export type LineModalViewMode = 'photo' | '3d';
-
 interface LineDetailModalProps {
   line: ProductLine | null;
-  initialViewMode?: LineModalViewMode;
   onClose: () => void;
   onRequestQuoteForLine: (line: ProductLine) => void;
 }
@@ -32,18 +24,9 @@ const MODAL_LOGO_OPTICAL_CLASS: Record<BrandId, string> = {
 
 export function LineDetailModal({
   line,
-  initialViewMode = 'photo',
   onClose,
   onRequestQuoteForLine,
 }: LineDetailModalProps) {
-  const [viewMode, setViewMode] = useState<LineModalViewMode>(initialViewMode);
-
-  useEffect(() => {
-    if (line) {
-      setViewMode(initialViewMode);
-    }
-  }, [line, initialViewMode]);
-
   useEffect(() => {
     if (!line) return;
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -56,13 +39,12 @@ export function LineDetailModal({
   }, [line, onClose]);
 
   const brand = line ? BRANDS.find((b) => b.id === line.brandId) : null;
-  const spec3d = line ? getProduct3DSpec(line) : null;
 
   return (
     <AnimatePresence>
-      {line && brand && spec3d ? (
+      {line && brand ? (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6"
+          className="fixed inset-0 z-[60] flex items-end justify-center p-0 sm:items-center sm:p-6"
           role="dialog"
           aria-modal="true"
           aria-labelledby="line-detail-title"
@@ -76,97 +58,45 @@ export function LineDetailModal({
             className="fixed inset-0 bg-[#071722]/78"
           />
 
-          {/* Standardized Rounded 2-Column Lightbox — Official Studio Photo + Interactive 3D Inspector */}
+          {/* Mobile Touch Bottom-Sheet -> Tablet/Desktop Centered 2-Column Lightbox */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.96, y: 12 }}
+            initial={{ opacity: 0, scale: 0.98, y: 24 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: 8 }}
+            exit={{ opacity: 0, scale: 0.98, y: 20 }}
             transition={FLUID_SPRING}
-            className="relative z-10 grid max-h-[92vh] w-full max-w-5xl grid-cols-1 overflow-y-auto rounded-3xl border border-[#C2D2DE] bg-white shadow-[0_28px_72px_rgba(7,23,34,0.38)] lg:grid-cols-12 lg:overflow-hidden"
+            className="relative z-10 grid max-h-[94dvh] w-full max-w-5xl grid-cols-1 overflow-y-auto rounded-t-3xl border-t border-[#C2D2DE] bg-white shadow-[0_28px_72px_rgba(7,23,34,0.38)] sm:max-h-[90dvh] sm:rounded-3xl sm:border lg:grid-cols-12 lg:overflow-hidden"
           >
-            {/* Close button pinned top-right */}
+            {/* Subtle Bottom-Sheet Drag Handle Cue on Mobile (< sm) */}
+            <div
+              aria-hidden="true"
+              className="flex justify-center bg-white pt-2.5 pb-1 sm:hidden"
+            >
+              <span className="h-1.5 w-10 rounded-full bg-[#C6D5E0]" />
+            </div>
+
+            {/* Close button pinned top-right (44px touch target) */}
             <button
               type="button"
               onClick={onClose}
               aria-label="Fechar detalhes do produto"
-              className="absolute top-3.5 right-3.5 z-20 inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#D5DFE6] bg-white text-[#1C2E3A] transition-colors hover:border-[#16394E] hover:bg-[#16394E] hover:text-white"
+              className="absolute top-3 right-3 z-20 inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#D5DFE6] bg-white text-[#1C2E3A] transition-colors hover:border-[#16394E] hover:bg-[#16394E] hover:text-white sm:top-3.5 sm:right-3.5 sm:h-9 sm:w-9"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
 
-            {/* Left Column: Official Photo OR Interactive Three.js 3D Product Studio */}
-            <div className="relative flex flex-col border-b border-[#E1EBF2] bg-[#E6EFF6] lg:col-span-6 lg:border-r lg:border-b-0">
-              {/* Top Mode Switcher Strip (Outside WebGL Canvas so Zero Overlay Clutter) */}
-              <div className="flex items-center justify-between gap-2 border-b border-[#D2E0EC] bg-white px-4 py-2.5">
-                <div
-                  role="tablist"
-                  aria-label="Modo de visualização do produto"
-                  className="inline-flex rounded-xl bg-[#E4EEF5] p-1"
-                >
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={viewMode === 'photo'}
-                    onClick={() => setViewMode('photo')}
-                    className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
-                      viewMode === 'photo'
-                        ? 'bg-white text-[#0D2534] shadow-xs'
-                        : 'text-[#4C6270] hover:text-[#0D2534]'
-                    }`}
-                  >
-                    <ImageIcon className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Foto oficial</span>
-                  </button>
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={viewMode === '3d'}
-                    onClick={() => setViewMode('3d')}
-                    className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
-                      viewMode === '3d'
-                        ? 'bg-[#0D2534] text-white shadow-xs'
-                        : 'text-[#4C6270] hover:text-[#0D2534]'
-                    }`}
-                  >
-                    <Box className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Inspecionar em 3D</span>
-                  </button>
-                </div>
-
-                <span className="hidden font-mono text-[10px] font-semibold uppercase tracking-wider text-[#586B78] sm:inline">
-                  {viewMode === '3d' ? 'Estúdio 3D interativo' : 'Catálogo oficial'}
-                </span>
-              </div>
-
-              {/* Viewport Body */}
-              {viewMode === '3d' ? (
-                <div className="relative flex-1">
-                  <Suspense
-                    fallback={
-                      <div className="flex h-full min-h-[360px] items-center justify-center gap-2 bg-[#E6EFF6] text-xs font-semibold text-[#16394E] lg:min-h-[460px]">
-                        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                        <span>Preparando modelo 3D...</span>
-                      </div>
-                    }
-                  >
-                    <Product3DViewer archetype={spec3d.archetype} />
-                  </Suspense>
-                </div>
-              ) : (
-                <div className="relative flex flex-1 items-center justify-center bg-gradient-to-b from-[#FFFFFF] to-[#F4F8FB] p-6 sm:p-8 min-h-[340px] lg:min-h-[460px]">
-                  <SafeImage
-                    src={line.image}
-                    alt={line.name}
-                    fallbackTitle={line.name}
-                    className="max-h-[340px] w-full object-contain lg:max-h-[410px]"
-                  />
-                </div>
-              )}
+            {/* Left Column: High-Resolution Studio Product Photography */}
+            <div className="relative flex min-h-[250px] items-center justify-center border-b border-[#E1EBF2] bg-gradient-to-b from-[#FFFFFF] to-[#F4F8FB] p-6 sm:min-h-[340px] sm:p-8 lg:col-span-6 lg:min-h-[460px] lg:border-r lg:border-b-0">
+              <SafeImage
+                src={line.image}
+                alt={line.name}
+                fallbackTitle={line.name}
+                className="max-h-[230px] w-full object-contain sm:max-h-[340px] lg:max-h-[410px]"
+              />
             </div>
 
-            {/* Right Column: Optically Standardized Brand Logo + Specs / 3D Assembly Breakdown + Quote CTA */}
-            <div className="flex flex-col justify-between p-6 sm:p-7 lg:col-span-6">
-              <div>
+            {/* Right Column: Standardized Brand Mark, Highlights & Quote CTA */}
+            <div className="flex min-w-0 flex-col justify-between p-5 sm:p-7 lg:col-span-6">
+              <div className="min-w-0">
                 <div className="flex h-11 items-center border-b border-[#E6EDF2] pb-4 pr-10">
                   <img
                     src={brand.logo}
@@ -187,47 +117,24 @@ export function LineDetailModal({
                   {line.description}
                 </p>
 
-                {viewMode === '3d' ? (
-                  <div className="mt-5 border-t border-[#E6EDF2] pt-4">
-                    <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[#285E7B]">
-                      Componentes no modelo 3D · {spec3d.title}
-                    </p>
-                    <ul className="mt-3 space-y-2.5">
-                      {spec3d.parts.map((part) => (
-                        <li
-                          key={part.id}
-                          className="rounded-xl bg-[#F4F8FB] px-3.5 py-2.5"
-                        >
-                          <p className="text-xs font-bold text-[#0D2534]">
-                            {part.label}
-                          </p>
-                          <p className="mt-0.5 text-xs text-[#4C6270]">
-                            {part.materialNote}
-                          </p>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ) : (
-                  <div className="mt-5 border-t border-[#E6EDF2] pt-4">
-                    <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[#285E7B]">
-                      Destaques da linha
-                    </p>
-                    <ul className="mt-3 space-y-2.5">
-                      {line.highlights.map((item) => (
-                        <li
-                          key={item}
-                          className="flex items-start gap-2.5 text-sm font-medium text-[#1C2E3A]"
-                        >
-                          <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-[#EAF3F8] text-[#16394E]">
-                            <CheckDrawSvg className="h-3 w-3" />
-                          </span>
-                          <span>{item}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
+                <div className="mt-5 border-t border-[#E6EDF2] pt-4">
+                  <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[#285E7B]">
+                    Destaques da linha
+                  </p>
+                  <ul className="mt-3 space-y-2.5">
+                    {line.highlights.map((item) => (
+                      <li
+                        key={item}
+                        className="flex items-start gap-2.5 text-sm font-medium text-[#1C2E3A]"
+                      >
+                        <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-[#EAF3F8] text-[#16394E]">
+                          <CheckDrawSvg className="h-3 w-3" />
+                        </span>
+                        <span className="min-w-0 break-words">{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               </div>
 
               <div className="mt-6 border-t border-[#E6EDF2] pt-5">
@@ -237,7 +144,7 @@ export function LineDetailModal({
                   whileTap={{ scale: 0.98 }}
                   transition={TACTILE_SPRING}
                   onClick={() => onRequestQuoteForLine(line)}
-                  className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-[#0D2534] px-5 py-2.5 text-sm font-bold text-white whitespace-nowrap shadow-[0_10px_24px_rgba(13,37,52,0.16)] transition-colors duration-150 hover:bg-[#285E7B]"
+                  className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-[#0D2534] px-4 py-2.5 text-center text-sm font-bold text-white shadow-[0_10px_24px_rgba(13,37,52,0.16)] transition-colors duration-150 hover:bg-[#285E7B] sm:px-5"
                 >
                   <QuoteDocSvg className="h-4 w-4 shrink-0" />
                   <span>Adicionar ao meu orçamento</span>

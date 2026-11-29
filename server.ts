@@ -7,7 +7,11 @@ import {
   extractMapsGroundingSources,
   sanitizeChatHistory,
   type RawGroundingChunk,
-} from './src/utils/chatLogic';
+} from './src/utils/chatLogic.ts';
+import {
+  PdfShareStore,
+  decodeAndValidatePdfBase64,
+} from './src/utils/pdfShareStore.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -58,6 +62,44 @@ function getMapsApiKey(): string {
 
 async function startServer() {
   const app = express();
+  const pdfShareStore = new PdfShareStore();
+
+  app.post('/api/quote-pdf', express.json({ limit: '4mb' }), (req, res) => {
+    const decoded = decodeAndValidatePdfBase64(req.body?.pdfBase64);
+    if (!decoded.ok) {
+      res.status(400).json({ error: decoded.error });
+      return;
+    }
+
+    const entry = pdfShareStore.save(decoded.buffer, req.body?.filename);
+    res.status(201).json({
+      id: entry.id,
+      filename: entry.filename,
+      url: `/api/quote-pdf/${entry.id}`,
+      expiresAt: new Date(entry.expiresAt).toISOString(),
+    });
+  });
+
+  app.get('/api/quote-pdf/:id', (req, res) => {
+    const entry = pdfShareStore.get(String(req.params.id || ''));
+    if (!entry) {
+      res.status(404).json({
+        error: 'Relatório PDF não encontrado ou expirado. Gere um novo na página de cotação.',
+      });
+      return;
+    }
+
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader(
+      'Content-Disposition',
+      `inline; filename="${entry.filename}"`,
+    );
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Content-Security-Policy', 'sandbox');
+    res.setHeader('Cache-Control', 'private, max-age=3600');
+    res.send(entry.buffer);
+  });
+
   app.use(express.json({ limit: '1mb' }));
 
   app.get('/api/maps/config', (_req, res) => {

@@ -290,3 +290,100 @@ export function IndustryBadgeSvg({ className = 'h-4 w-4' }: IconProps) {
     </svg>
   );
 }
+
+/** Custom SVG: Commercial e-mail envelope matching WhatsAppBubbleSvg weight */
+export function MailEnvelopeSvg({ className = 'h-4 w-4' }: IconProps) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={className}
+    >
+      <rect x="3.25" y="5.25" width="17.5" height="13.5" rx="2.5" />
+      <path d="m4.5 7 7.5 5.75L19.5 7" />
+    </svg>
+  );
+}
+
+/** Custom SVG: Instagram camera emblem matching WhatsAppBubbleSvg weight */
+export function InstagramMarkSvg({ className = 'h-4 w-4' }: IconProps) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={className}
+    >
+      <rect x="3.5" y="3.5" width="17" height="17" rx="4.5" />
+      <circle cx="12" cy="12" r="3.75" />
+      <circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+/** Custom SVG: Business hours clock emblem */
+export function ClockHoursSvg({ className = 'h-4 w-4' }: IconProps) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={className}
+    >
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 7.5v4.75l3.1 1.85" />
+    </svg>
+  );
+}
+
+/** Custom SVG: Crisp geometric plus toggle for FAQ accordion */
+export function PlusToggleSvg({ className = 'h-4 w-4' }: IconProps) {
+  return (
+    <svg
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={className}
+    >
+      <path d="M10 4.5v11" />
+      <path d="M4.5 10h11" />
+    </svg>
+  );
+}
+
+/** Custom SVG: Architectural home emblem for mobile bottom dock */
+export function HomeArchSvg({ className = 'h-4 w-4' }: IconProps) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={className}
+    >
+      <path d="M3.75 10.75 12 4l8.25 6.75" />
+      <path d="M5.75 9.5V19a1.5 1.5 0 0 0 1.5 1.5h9.5a1.5 1.5 0 0 0 1.5-1.5V9.5" />
+      <path d="M9.75 20.5v-5.25a1 1 0 0 1 1-1h2.5a1 1 0 0 1 1 1v5.25" />
+    </svg>
+  );
+}

@@ -1,14 +1,16 @@
 import {
+  useEffect,
   useMemo,
   useRef,
   useState,
   type FormEvent,
-  type MouseEvent,
 } from 'react';
 import { motion } from 'framer-motion';
+import { toast } from 'sonner';
 import {
   AlertCircle,
   CheckCircle2,
+  ExternalLink,
   Loader2,
   Plus,
   Search,
@@ -16,22 +18,19 @@ import {
 } from 'lucide-react';
 import {
   BRANDS,
-  PRIMARY_CONTACT,
   PRODUCT_LINES,
   type BrandId,
 } from '../data/cluisData';
 import { BAIXADA_POLYGONS, VALE_POLYGONS } from '../data/mapPolygons';
 import {
   addQuoteLineItem,
-  buildB2BQuoteMessage,
-  buildWhatsAppUrl,
   formatCepInput,
+  formatCityWithUf,
   formatCnpjInput,
   formatCompanyDisplayName,
   formatPhoneInput,
   getQuoteProgress,
   hasValidationErrors,
-  matchRegionalCity,
   removeQuoteLineItem,
   toggleArrayValue,
   validateQuoteRequest,
@@ -39,13 +38,30 @@ import {
   type QuoteValidationErrors,
 } from '../utils/quoteLogic';
 import {
+  buildExecutiveProposalFromDraft,
+  getBrandGridColumnCount,
+  type ExecutiveProposalData,
+} from '../utils/pdfDocumentData';
+import {
+  dispatchQuotePdfViaWhatsApp,
+  prewarmQuotePdfRuntime,
+} from '../utils/quotePdfGenerator';
+import {
   CheckDrawSvg,
   IndustryBadgeSvg,
+  QuoteDocSvg,
   ResetSvg,
   WhatsAppBubbleSvg,
 } from './CluisIcons';
-import { BlurReveal, SpotlightSurface } from './FluidMotion';
+import {
+  BlurReveal,
+  MobileScrollStaggerGroup,
+  MobileScrollStaggerItem,
+  SectionReveal,
+  SpotlightSurface,
+} from './FluidMotion';
 import { FLUID_SPRING, TACTILE_SPRING } from './MotionPrimitives';
+import { QuoteReportModal } from './QuoteReportModal';
 
 interface QuoteSectionProps {
   draft: B2BQuoteDraft;
@@ -58,9 +74,15 @@ const VALE_CITY_NAMES = VALE_POLYGONS.map((c) => c.name);
 const ALL_REGIONAL_CITIES = [...BAIXADA_CITY_NAMES, ...VALE_CITY_NAMES];
 
 const QUOTE_LOGO_SIZE: Record<BrandId, string> = {
-  roma: 'h-[20px] sm:h-[22px]',
-  soprano: 'h-[15px] sm:h-[16px]',
-  carbografite: 'h-[17px] sm:h-[19px]',
+  roma: 'h-[18px] max-w-full sm:h-[22px] sm:max-w-[126px]',
+  soprano: 'h-[13px] max-w-full sm:h-[16px] sm:max-w-[132px]',
+  carbografite: 'h-[15px] max-w-full sm:h-[19px] sm:max-w-[136px]',
+};
+
+const SUMMARY_LOGO_SIZE: Record<BrandId, string> = {
+  roma: 'h-[18px] max-w-full sm:max-w-[88px]',
+  soprano: 'h-[13px] max-w-full sm:max-w-[100px]',
+  carbografite: 'h-[15px] max-w-full sm:max-w-[100px]',
 };
 
 const QUICK_LINE_DEFAULT_IDS = [
@@ -84,6 +106,16 @@ export function QuoteSection({
 }: QuoteSectionProps) {
   const [errors, setErrors] = useState<QuoteValidationErrors>({});
   const [newItemName, setNewItemName] = useState('');
+  const [activeReport, setActiveReport] =
+    useState<ExecutiveProposalData | null>(null);
+  const [isDispatchingWhatsApp, setIsDispatchingWhatsApp] = useState(false);
+  const [lastDispatchedPdfUrl, setLastDispatchedPdfUrl] = useState<
+    string | null
+  >(null);
+  const [lastDispatchedWhatsAppUrl, setLastDispatchedWhatsAppUrl] = useState<
+    string | null
+  >(null);
+  const [mobileTab, setMobileTab] = useState<'builder' | 'summary'>('builder');
   const [cnpjLookup, setCnpjLookup] = useState<LookupFeedback>({
     tone: 'idle',
     message: '',
@@ -98,12 +130,12 @@ export function QuoteSection({
   const quoteItems = draft.quoteItems ?? [];
 
   const progress = useMemo(() => getQuoteProgress(draft), [draft]);
-  const formattedMessage = useMemo(() => buildB2BQuoteMessage(draft), [draft]);
 
-  const whatsappUrl = useMemo(
-    () => buildWhatsAppUrl(PRIMARY_CONTACT.phoneRaw, formattedMessage),
-    [formattedMessage],
-  );
+  useEffect(() => {
+    if (progress.isReady || mobileTab === 'summary') {
+      prewarmQuotePdfRuntime(draft.selectedBrands);
+    }
+  }, [progress.isReady, mobileTab, draft.selectedBrands]);
 
   const selectedBrandObjects = useMemo(
     () =>
@@ -184,13 +216,13 @@ export function QuoteSection({
         data.nomeFantasia || '',
         data.razaoSocial || '',
       );
-      const matchedCity = data.municipio
-        ? matchRegionalCity(data.municipio, ALL_REGIONAL_CITIES)
+      const formattedCity = data.municipio
+        ? formatCityWithUf(data.municipio, data.uf)
         : '';
 
       const patch: Partial<B2BQuoteDraft> = {};
       if (displayName) patch.companyName = displayName;
-      if (matchedCity) patch.city = matchedCity;
+      if (formattedCity) patch.city = formattedCity;
       if (data.cep) patch.cep = formatCepInput(data.cep);
       if (data.email && !draft.email.trim()) patch.email = data.email;
       if (data.telefone && !draft.whatsapp.trim()) {
@@ -246,11 +278,8 @@ export function QuoteSection({
       }
 
       if (data.localidade) {
-        const matchedCity = matchRegionalCity(
-          data.localidade,
-          ALL_REGIONAL_CITIES,
-        );
-        handleFieldChange({ city: matchedCity });
+        const formattedCity = formatCityWithUf(data.localidade, data.uf);
+        handleFieldChange({ city: formattedCity });
       }
 
       const locationLabel = [data.bairro, data.localidade, data.uf]
@@ -336,29 +365,62 @@ export function QuoteSection({
     });
   };
 
-  const focusFieldById = (elementId: string) => {
-    const el = document.getElementById(elementId);
-    if (!el) return;
-    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    if (
-      el instanceof HTMLInputElement ||
-      el instanceof HTMLSelectElement ||
-      el instanceof HTMLTextAreaElement ||
-      el instanceof HTMLButtonElement
-    ) {
-      el.focus({ preventScroll: true });
-    }
-  };
-
   const runValidation = () => {
     const nextErrors = validateQuoteRequest(draft);
     setErrors(nextErrors);
-    return !hasValidationErrors(nextErrors);
+    if (hasValidationErrors(nextErrors)) {
+      setMobileTab('builder');
+      const firstErrorField = nextErrors.scope
+        ? 'quote-step-scope'
+        : nextErrors.cnpj
+          ? 'quote-cnpj'
+          : nextErrors.companyName
+            ? 'quote-company-name'
+            : nextErrors.city
+              ? 'quote-city'
+              : nextErrors.whatsapp
+                ? 'quote-whatsapp'
+                : 'quote-email';
+      window.setTimeout(() => {
+        const el = document.getElementById(firstErrorField);
+        el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 60);
+      return false;
+    }
+    return true;
   };
 
-  const handleWhatsAppClick = (event: MouseEvent<HTMLAnchorElement>) => {
-    if (!runValidation()) {
-      event.preventDefault();
+  const handleDirectWhatsAppDispatch = async () => {
+    if (isDispatchingWhatsApp) return;
+    if (!runValidation()) return;
+
+    setIsDispatchingWhatsApp(true);
+    try {
+      const proposal = buildExecutiveProposalFromDraft(draft);
+      const result = await dispatchQuotePdfViaWhatsApp(proposal, {
+        quoteDraft: draft,
+      });
+      if (result.pdfUrl) {
+        setLastDispatchedPdfUrl(result.pdfUrl);
+      }
+      if (result.deliveryMode === 'download-and-whatsapp') {
+        setLastDispatchedWhatsAppUrl(result.whatsappUrl);
+      }
+      if (result.deliveryMode === 'native-file-share') {
+        toast.success('Arquivo PDF compartilhado pelo menu nativo do celular.');
+      } else if (result.deliveryMode === 'download-and-whatsapp') {
+        toast.success(
+          result.pdfUrl
+            ? 'Proposta em PDF baixada automaticamente e WhatsApp aberto com o link.'
+            : 'Proposta em PDF baixada automaticamente e WhatsApp aberto com o resumo.',
+        );
+      }
+    } catch {
+      toast.error(
+        'Não foi possível preparar o envio agora. Tente novamente em instantes.',
+      );
+    } finally {
+      setIsDispatchingWhatsApp(false);
     }
   };
 
@@ -373,30 +435,100 @@ export function QuoteSection({
     draft.selectedBrands.length > 0 ||
     quoteItems.length > 0;
 
+  const handleOpenDraftReport = () => {
+    const proposal = buildExecutiveProposalFromDraft(draft);
+    setActiveReport(proposal);
+  };
+
   return (
     <section id="cotacao" className="band-mist py-14 sm:py-16 lg:py-20">
-      <div className="mx-auto max-w-[1280px] px-4 sm:px-8 lg:px-10">
-        {/* Clean, Direct Section Header */}
+      <SectionReveal className="mx-auto max-w-[1280px] px-4 sm:px-8 lg:px-10">
+        {/* Clean Editorial Section Header */}
         <BlurReveal>
-          <p className="font-mono text-xs font-semibold tracking-[0.08em] uppercase text-[#285E7B]">
-            Orçamento comercial
-          </p>
-          <h2 className="mt-1.5 font-display text-2xl font-bold tracking-[-0.03em] text-[#0D2534] sm:text-3xl lg:text-[34px]">
-            Solicite sua cotação direto com as fábricas.
-          </h2>
-          <p className="mt-2 max-w-[62ch] text-sm leading-relaxed text-[#425663] sm:text-[15.5px]">
-            Escolha as marcas, selecione os produtos desejados e informe os
-            dados da empresa para agilizar o atendimento.
-          </p>
+          <div>
+            <p className="font-mono text-xs font-semibold tracking-[0.08em] uppercase text-[#285E7B]">
+              Proposta comercial B2B
+            </p>
+            <h2 className="mt-1.5 font-display text-2xl font-bold tracking-[-0.03em] text-[#0D2534] sm:text-3xl lg:text-[34px]">
+              Solicite sua cotação direto com as fábricas.
+            </h2>
+            <p className="mt-2 max-w-[60ch] text-sm leading-relaxed text-[#425663] sm:text-[15.5px]">
+              Escolha as fábricas, selecione os produtos e gere sua proposta
+              executiva em PDF ou envie direto pelo WhatsApp.
+            </p>
+          </div>
         </BlurReveal>
 
-        {/* 2-Column Quotation Desk */}
-        <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-stretch">
-          {/* LEFT: Interactive Form Surface (7 Cols) */}
-          <div className="cluis-block flex flex-col gap-6 rounded-2xl p-5 sm:p-7 lg:col-span-7">
-            {/* Step 1: High-Contrast Filled Factory Selection Blocks */}
+        {/* Mobile & Tablet (< lg) Aligned Segmented Switcher */}
+        <div
+          role="tablist"
+          aria-label="Alternar entre montagem da proposta e resumo"
+          data-testid="quote-mobile-tabs"
+          className="mt-6 grid w-full grid-cols-2 gap-1.5 rounded-2xl bg-[#CBDCE9] p-1.5 shadow-[inset_0_1px_4px_rgba(11,34,49,0.09)] lg:hidden"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mobileTab === 'builder'}
+            onClick={() => setMobileTab('builder')}
+            className={`relative flex min-h-[44px] min-w-0 items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-bold transition-colors sm:text-sm ${
+              mobileTab === 'builder'
+                ? 'text-[#0D2534]'
+                : 'text-[#314A5A] hover:text-[#0D2534]'
+            }`}
+          >
+            {mobileTab === 'builder' && (
+              <motion.span
+                layoutId="quote-mobile-tab-pill"
+                transition={FLUID_SPRING}
+                className="absolute inset-0 rounded-xl bg-white shadow-xs"
+              />
+            )}
+            <span className="relative z-10 truncate">1. Montar pedido</span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mobileTab === 'summary'}
+            onClick={() => setMobileTab('summary')}
+            className={`relative flex min-h-[44px] min-w-0 items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-bold transition-colors sm:text-sm ${
+              mobileTab === 'summary'
+                ? 'text-[#0D2534]'
+                : 'text-[#314A5A] hover:text-[#0D2534]'
+            }`}
+          >
+            {mobileTab === 'summary' && (
+              <motion.span
+                layoutId="quote-mobile-tab-pill"
+                transition={FLUID_SPRING}
+                className="absolute inset-0 rounded-xl bg-white shadow-xs"
+              />
+            )}
+            <span className="relative z-10 truncate">2. Resumo</span>
+            <span
+              className={`relative z-10 shrink-0 rounded-md px-1.5 py-0.5 font-mono text-[11px] font-bold tabular-nums ${
+                progress.isReady
+                  ? 'bg-[#DFF5EA] text-[#176242]'
+                  : 'bg-[#E3EEF6] text-[#285E7B]'
+              }`}
+            >
+              {progress.percent}%
+            </span>
+          </button>
+        </div>
+
+        {/* 2-Column Quotation Desk (Tabbed on < lg, Side-by-Side on lg+) */}
+        <div className="mt-5 grid grid-cols-1 gap-6 lg:mt-8 lg:grid-cols-12 lg:items-stretch">
+          {/* LEFT: Interactive Proposal Builder Surface (7 Cols) */}
+          <div
+            className={`cluis-block min-w-0 flex-col gap-6 rounded-2xl p-5 sm:p-7 lg:col-span-7 lg:flex ${
+              mobileTab === 'builder' ? 'flex' : 'hidden'
+            }`}
+          >
+            {/* Step 1: High-Contrast Filled Factory Selection Blocks (3-Col Across All Viewports) */}
             <div id="quote-step-scope">
-              <div className="flex items-baseline justify-between gap-2">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                 <h3 className="font-display text-sm font-bold text-[#0D2534] sm:text-[15px]">
                   1. Escolha as fábricas
                 </h3>
@@ -415,65 +547,69 @@ export function QuoteSection({
                 </p>
               )}
 
-              <div
+              <MobileScrollStaggerGroup
+                totalItems={BRANDS.length}
                 role="group"
                 aria-label="Seleção de fábricas para orçamento"
                 data-testid="quote-factory-checklist"
-                className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3"
+                className="mt-3.5 flex flex-wrap gap-3 sm:gap-4 md:grid md:grid-cols-2 lg:grid-cols-3 lg:gap-5"
               >
-                {BRANDS.map((brand) => {
+                {BRANDS.map((brand, idx) => {
                   const active = draft.selectedBrands.includes(brand.id);
                   return (
-                    <motion.button
+                    <MobileScrollStaggerItem
                       key={brand.id}
-                      type="button"
-                      role="checkbox"
-                      aria-checked={active}
-                      aria-label={brand.name}
-                      whileHover={{ y: -2 }}
-                      whileTap={{ scale: 0.98 }}
-                      transition={TACTILE_SPRING}
-                      onClick={() => handleToggleBrand(brand.id)}
-                      className={`group relative flex min-h-[96px] flex-col items-center justify-center gap-2.5 rounded-2xl border-2 px-4 py-3.5 text-center transition-all duration-150 ${
-                        active
-                          ? 'border-[#0D2534] bg-[#0D2534] text-white shadow-[0_14px_28px_rgba(13,37,52,0.24)]'
-                          : 'border-[#BDD0DD] bg-white text-[#102A3A] shadow-[0_4px_12px_rgba(13,37,52,0.05)] hover:border-[#285E7B] hover:bg-[#F3F8FC]'
-                      }`}
+                      index={idx}
+                      className="flex min-w-0 flex-[1_1_132px] md:flex-none"
                     >
-                      <span
-                        aria-hidden="true"
-                        className={`absolute top-2.5 right-2.5 flex h-5 w-5 items-center justify-center rounded-full border transition-colors ${
+                      <motion.button
+                        type="button"
+                        role="checkbox"
+                        aria-checked={active}
+                        aria-label={brand.name}
+                        whileHover={{ y: -2 }}
+                        whileTap={{ scale: 0.98 }}
+                        transition={TACTILE_SPRING}
+                        onClick={() => handleToggleBrand(brand.id)}
+                        className={`group relative flex min-h-[104px] w-full min-w-0 flex-col items-center justify-center gap-2 rounded-2xl border-2 px-3 pt-8 pb-3.5 text-center transition-all duration-150 sm:min-h-[96px] sm:px-3.5 sm:py-3.5 ${
                           active
-                            ? 'border-[#7BC2E5] bg-[#285E7B] text-white'
-                            : 'border-[#AFC3D1] bg-[#F4F8FB] group-hover:border-[#285E7B]'
+                            ? 'border-[#0D2534] bg-[#EBF4FA] text-[#0D2534] ring-2 ring-[#0D2534]/12 shadow-[0_12px_26px_-8px_rgba(13,37,52,0.18)]'
+                            : 'border-[#CFDDE7] bg-white text-[#102A3A] shadow-[0_2px_8px_rgba(13,37,52,0.04)] hover:border-[#285E7B] hover:bg-[#F5FAFD]'
                         }`}
                       >
-                        {active && <CheckDrawSvg className="h-3 w-3" />}
-                      </span>
+                        <span
+                          aria-hidden="true"
+                          className={`absolute top-2.5 right-2.5 flex h-5 w-5 items-center justify-center rounded-full border transition-colors ${
+                            active
+                              ? 'border-[#0D2534] bg-[#0D2534] text-white'
+                              : 'border-[#B6C9D6] bg-[#F4F8FB] group-hover:border-[#285E7B]'
+                          }`}
+                        >
+                          {active && <CheckDrawSvg className="h-3 w-3" />}
+                        </span>
 
-                      <div
-                        className={`flex h-9 w-full max-w-[136px] items-center justify-center rounded-xl px-2.5 transition-colors ${
-                          active ? 'bg-white shadow-xs' : 'bg-transparent'
-                        }`}
-                      >
-                        <img
-                          src={brand.logo}
-                          alt={brand.name}
-                          className={`${QUOTE_LOGO_SIZE[brand.id]} w-auto max-w-[114px] object-contain`}
-                        />
-                      </div>
+                        <div className="flex h-7 w-full min-w-0 items-center justify-center px-1 sm:h-9 sm:px-2">
+                          <img
+                            src={brand.logo}
+                            alt={brand.name}
+                            className={`${QUOTE_LOGO_SIZE[brand.id]} w-auto object-contain transition-transform duration-150 ${
+                              active ? 'scale-[1.03]' : 'opacity-85 group-hover:opacity-100'
+                            }`}
+                          />
+                        </div>
 
-                      <span
-                        className={`text-[11.5px] font-semibold leading-tight ${
-                          active ? 'text-[#CFE6F3]' : 'text-[#4B6170]'
-                        }`}
-                      >
-                        {brand.specialty}
-                      </span>
-                    </motion.button>
+                        <span
+                          className={`max-w-full text-[11.5px] font-semibold leading-snug ${
+                            active ? 'text-[#16394E]' : 'text-[#546B7A]'
+                          }`}
+                        >
+                          {brand.specialty}
+                        </span>
+                      </motion.button>
+                    </MobileScrollStaggerItem>
                   );
                 })}
-              </div>
+              </MobileScrollStaggerGroup>
             </div>
 
             {/* Step 2: Clean Product & Line Selection — Sends Items Straight to Right Summary */}
@@ -482,7 +618,7 @@ export function QuoteSection({
                 2. Produtos de interesse
               </h3>
 
-              {/* High-Contrast Filled Quick-Select Line Buttons */}
+              {/* High-Contrast Filled Quick-Select Line Buttons — Safe flex-wrap on < 480px */}
               <div className="mt-3 flex flex-wrap gap-2">
                 {suggestedLines.map((line) => {
                   const isAdded = quoteItems.some(
@@ -496,7 +632,7 @@ export function QuoteSection({
                       whileTap={{ scale: 0.96 }}
                       transition={TACTILE_SPRING}
                       onClick={() => handleQuickAddLine(line.name, line.brandId)}
-                      className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border-2 px-3.5 py-1.5 text-xs font-semibold transition-all duration-150 ${
+                      className={`inline-flex min-h-[38px] max-w-full items-center gap-1.5 rounded-xl border-2 px-3 py-1.5 text-left text-xs font-semibold transition-all duration-150 ${
                         isAdded
                           ? 'border-[#0D2534] bg-[#0D2534] text-white shadow-[0_6px_16px_rgba(13,37,52,0.2)]'
                           : 'border-[#BDD0DD] bg-white text-[#102A3A] shadow-[0_2px_6px_rgba(13,37,52,0.04)] hover:border-[#285E7B] hover:bg-[#EFF6FB]'
@@ -510,14 +646,14 @@ export function QuoteSection({
                           aria-hidden="true"
                         />
                       )}
-                      <span>{line.name}</span>
+                      <span className="truncate">{line.name}</span>
                     </motion.button>
                   );
                 })}
               </div>
 
-              {/* Single Clean Product Adder — Zero Quantity Field & Zero Duplicate List Below */}
-              <div className="mt-3.5 flex flex-col gap-2 sm:flex-row">
+              {/* Single Clean Product Adder — Dynamic flex-wrap on < 480px */}
+              <div className="mt-3.5 flex flex-wrap items-stretch gap-2">
                 <input
                   id="quote-item-input"
                   type="text"
@@ -531,7 +667,7 @@ export function QuoteSection({
                   }}
                   placeholder="Adicionar produto ou referência específica..."
                   aria-label="Adicionar produto ou referência à cotação"
-                  className="h-11 flex-1 rounded-xl border border-[#C3D4E0] bg-white px-3.5 text-[13px] text-[#0D2534] placeholder:text-[#6B7E8A] transition-all focus:border-[#285E7B] focus:ring-2 focus:ring-[#285E7B]/15 focus:outline-none"
+                  className="h-11 min-w-[172px] flex-[1_1_172px] rounded-xl border border-[#C3D4E0] bg-white px-3.5 text-[13px] text-[#0D2534] placeholder:text-[#6B7E8A] transition-all focus:border-[#285E7B] focus:ring-2 focus:ring-[#285E7B]/15 focus:outline-none"
                 />
                 <motion.button
                   type="button"
@@ -540,7 +676,7 @@ export function QuoteSection({
                   onClick={() => handleAddCustomItem()}
                   disabled={!newItemName.trim()}
                   data-testid="quote-add-item-btn"
-                  className="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#0D2534] px-5 text-xs font-bold text-white transition-colors hover:bg-[#285E7B] disabled:cursor-not-allowed disabled:opacity-45"
+                  className="inline-flex h-11 flex-[1_0_auto] items-center justify-center gap-1.5 rounded-xl bg-[#0D2534] px-4 text-xs font-bold text-white whitespace-nowrap transition-colors hover:bg-[#285E7B] disabled:cursor-not-allowed disabled:opacity-45 sm:flex-none sm:px-5"
                 >
                   <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Adicionar</span>
@@ -568,22 +704,22 @@ export function QuoteSection({
               </div>
             </div>
 
-            {/* Step 3: Exactly 6 Essential Company Identification Fields (Zero Stored Registration) */}
+            {/* Step 3: Open Contact & Optional CNPJ Identification (Nationwide Support) */}
             <div className="border-t border-[#E4EDF3] pt-5">
               <h3 className="font-display text-sm font-bold text-[#0D2534] sm:text-[15px]">
-                3. Identificação da empresa
+                3. Dados de identificação e contato
               </h3>
 
               <div className="mt-3.5 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-                {/* 1. CNPJ (Mandatory, Auto-fills Receita Federal Fields Without Saving) */}
-                <div>
+                {/* 1. CNPJ (Visible & Optional, Auto-fills Receita Federal Fields When Informed) */}
+                <div className="min-w-0">
                   <label
                     htmlFor="quote-cnpj"
                     className="block text-xs font-semibold text-[#0D2534]"
                   >
-                    CNPJ <span className="text-[#285E7B]">*</span>
+                    CNPJ <span className="font-normal text-[#586B78]">(opcional)</span>
                   </label>
-                  <div className="mt-1.5 flex gap-1.5">
+                  <div className="mt-1.5 flex gap-2">
                     <input
                       id="quote-cnpj"
                       type="text"
@@ -592,7 +728,7 @@ export function QuoteSection({
                       onChange={(e) => handleCnpjChange(e.target.value)}
                       placeholder="00.000.000/0001-00"
                       aria-invalid={Boolean(errors.cnpj)}
-                      className={`h-10 min-w-0 flex-1 rounded-xl border px-3.5 font-mono text-[13px] text-[#0D2534] placeholder:font-sans placeholder:text-[#6B7E8A] transition-all focus:bg-white focus:ring-2 focus:outline-none ${
+                      className={`h-11 min-w-0 flex-1 rounded-xl border px-3.5 font-mono text-[13px] text-[#0D2534] placeholder:font-sans placeholder:text-[#6B7E8A] transition-all focus:bg-white focus:ring-2 focus:outline-none ${
                         errors.cnpj
                           ? 'border-red-400 bg-red-50/40 focus:border-red-500 focus:ring-red-500/15'
                           : 'border-[#C3D4E0] bg-white focus:border-[#285E7B] focus:ring-[#285E7B]/15'
@@ -604,7 +740,7 @@ export function QuoteSection({
                       disabled={cnpjLookup.tone === 'loading'}
                       aria-label="Consultar dados pelo CNPJ"
                       data-testid="cnpj-lookup-btn"
-                      className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-[#BDD0DD] bg-[#EAF3F8] px-3 text-xs font-semibold text-[#0D2534] transition-colors hover:border-[#285E7B] hover:bg-[#D8E9F4] disabled:opacity-50"
+                      className="inline-flex h-11 w-11 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-[#BDD0DD] bg-[#EAF3F8] text-xs font-semibold text-[#0D2534] transition-colors hover:border-[#285E7B] hover:bg-[#D8E9F4] disabled:opacity-50 sm:w-auto sm:px-3.5"
                     >
                       {cnpjLookup.tone === 'loading' ? (
                         <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
@@ -639,14 +775,14 @@ export function QuoteSection({
                 </div>
 
                 {/* 2. CEP (Optional, ViaCEP Auto-fill) */}
-                <div>
+                <div className="min-w-0">
                   <label
                     htmlFor="quote-cep"
                     className="block text-xs font-semibold text-[#0D2534]"
                   >
                     CEP
                   </label>
-                  <div className="mt-1.5 flex gap-1.5">
+                  <div className="mt-1.5 flex gap-2">
                     <input
                       id="quote-cep"
                       type="text"
@@ -654,7 +790,7 @@ export function QuoteSection({
                       value={draft.cep}
                       onChange={(e) => handleCepChange(e.target.value)}
                       placeholder="11700-000"
-                      className="h-10 min-w-0 flex-1 rounded-xl border border-[#C3D4E0] bg-white px-3.5 font-mono text-[13px] text-[#0D2534] placeholder:font-sans placeholder:text-[#6B7E8A] transition-all focus:border-[#285E7B] focus:ring-2 focus:ring-[#285E7B]/15 focus:outline-none"
+                      className="h-11 min-w-0 flex-1 rounded-xl border border-[#C3D4E0] bg-white px-3.5 font-mono text-[13px] text-[#0D2534] placeholder:font-sans placeholder:text-[#6B7E8A] transition-all focus:border-[#285E7B] focus:ring-2 focus:ring-[#285E7B]/15 focus:outline-none"
                     />
                     <button
                       type="button"
@@ -662,7 +798,7 @@ export function QuoteSection({
                       disabled={cepLookup.tone === 'loading'}
                       aria-label="Consultar cidade pelo CEP"
                       data-testid="cep-lookup-btn"
-                      className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-[#BDD0DD] bg-[#EAF3F8] px-3 text-xs font-semibold text-[#0D2534] transition-colors hover:border-[#285E7B] hover:bg-[#D8E9F4] disabled:opacity-50"
+                      className="inline-flex h-11 w-11 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-[#BDD0DD] bg-[#EAF3F8] text-xs font-semibold text-[#0D2534] transition-colors hover:border-[#285E7B] hover:bg-[#D8E9F4] disabled:opacity-50 sm:w-auto sm:px-3.5"
                     >
                       {cepLookup.tone === 'loading' ? (
                         <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
@@ -691,13 +827,13 @@ export function QuoteSection({
                   )}
                 </div>
 
-                {/* 3. Company Name (Mandatory) */}
-                <div>
+                {/* 3. Company or Contact Name (Mandatory) */}
+                <div className="min-w-0">
                   <label
                     htmlFor="quote-company-name"
                     className="block text-xs font-semibold text-[#0D2534]"
                   >
-                    Empresa <span className="text-[#285E7B]">*</span>
+                    Empresa ou nome <span className="text-[#285E7B]">*</span>
                   </label>
                   <input
                     id="quote-company-name"
@@ -706,9 +842,9 @@ export function QuoteSection({
                     onChange={(e) =>
                       handleFieldChange({ companyName: e.target.value })
                     }
-                    placeholder="Razão social ou nome da loja"
+                    placeholder="Razão social, nome da loja ou seu nome"
                     aria-invalid={Boolean(errors.companyName)}
-                    className={`mt-1.5 h-10 w-full rounded-xl border px-3.5 text-[13px] text-[#0D2534] placeholder:text-[#6B7E8A] transition-all focus:bg-white focus:ring-2 focus:outline-none ${
+                    className={`mt-1.5 h-11 w-full rounded-xl border px-3.5 text-[13px] text-[#0D2534] placeholder:text-[#6B7E8A] transition-all focus:bg-white focus:ring-2 focus:outline-none ${
                       errors.companyName
                         ? 'border-red-400 bg-red-50/40 focus:border-red-500 focus:ring-red-500/15'
                         : 'border-[#C3D4E0] bg-white focus:border-[#285E7B] focus:ring-[#285E7B]/15'
@@ -721,44 +857,33 @@ export function QuoteSection({
                   )}
                 </div>
 
-                {/* 4. City Selector (Mandatory) */}
-                <div>
+                {/* 4. Free-Text City / UF Input (Open to All Localities in Brazil + CEP Auto-Fill) */}
+                <div className="min-w-0">
                   <label
                     htmlFor="quote-city"
                     className="block text-xs font-semibold text-[#0D2534]"
                   >
-                    Cidade <span className="text-[#285E7B]">*</span>
+                    Cidade / UF <span className="text-[#285E7B]">*</span>
                   </label>
-                  <select
+                  <input
                     id="quote-city"
+                    type="text"
+                    list="cluis-city-suggestions"
                     value={draft.city}
                     onChange={(e) => handleFieldChange({ city: e.target.value })}
+                    placeholder="Ex.: Santos - SP, São Paulo - SP, Curitiba - PR"
                     aria-invalid={Boolean(errors.city)}
-                    className={`mt-1.5 h-10 w-full rounded-xl border px-3 text-[13px] text-[#0D2534] transition-all focus:bg-white focus:ring-2 focus:outline-none ${
+                    className={`mt-1.5 h-11 w-full rounded-xl border px-3.5 text-[13px] text-[#0D2534] placeholder:text-[#6B7E8A] transition-all focus:bg-white focus:ring-2 focus:outline-none ${
                       errors.city
                         ? 'border-red-400 bg-red-50/40 focus:border-red-500 focus:ring-red-500/15'
                         : 'border-[#C3D4E0] bg-white focus:border-[#285E7B] focus:ring-[#285E7B]/15'
                     }`}
-                  >
-                    <option value="">Selecione a cidade</option>
-                    <optgroup label="Baixada Santista">
-                      {BAIXADA_CITY_NAMES.map((city) => (
-                        <option key={city} value={city}>
-                          {city}
-                        </option>
-                      ))}
-                    </optgroup>
-                    <optgroup label="Vale do Ribeira">
-                      {VALE_CITY_NAMES.map((city) => (
-                        <option key={city} value={city}>
-                          {city}
-                        </option>
-                      ))}
-                    </optgroup>
-                    <option value="Outra cidade da região">
-                      Outra cidade da região
-                    </option>
-                  </select>
+                  />
+                  <datalist id="cluis-city-suggestions">
+                    {ALL_REGIONAL_CITIES.map((city) => (
+                      <option key={city} value={`${city} - SP`} />
+                    ))}
+                  </datalist>
                   {errors.city && (
                     <p role="alert" className="mt-1 text-[11px] font-medium text-red-700">
                       {errors.city}
@@ -767,7 +892,7 @@ export function QuoteSection({
                 </div>
 
                 {/* 5. WhatsApp Contact (Mandatory) */}
-                <div>
+                <div className="min-w-0">
                   <label
                     htmlFor="quote-whatsapp"
                     className="block text-xs font-semibold text-[#0D2534]"
@@ -786,7 +911,7 @@ export function QuoteSection({
                     }
                     placeholder="(13) 99999-0000"
                     aria-invalid={Boolean(errors.whatsapp)}
-                    className={`mt-1.5 h-10 w-full rounded-xl border px-3.5 font-mono text-[13px] text-[#0D2534] placeholder:font-sans placeholder:text-[#6B7E8A] transition-all focus:bg-white focus:ring-2 focus:outline-none ${
+                    className={`mt-1.5 h-11 w-full rounded-xl border px-3.5 font-mono text-[13px] text-[#0D2534] placeholder:font-sans placeholder:text-[#6B7E8A] transition-all focus:bg-white focus:ring-2 focus:outline-none ${
                       errors.whatsapp
                         ? 'border-red-400 bg-red-50/40 focus:border-red-500 focus:ring-red-500/15'
                         : 'border-[#C3D4E0] bg-white focus:border-[#285E7B] focus:ring-[#285E7B]/15'
@@ -800,7 +925,7 @@ export function QuoteSection({
                 </div>
 
                 {/* 6. Email Contact (Mandatory) */}
-                <div>
+                <div className="min-w-0">
                   <label
                     htmlFor="quote-email"
                     className="block text-xs font-semibold text-[#0D2534]"
@@ -814,7 +939,7 @@ export function QuoteSection({
                     onChange={(e) => handleFieldChange({ email: e.target.value })}
                     placeholder="compras@suaempresa.com.br"
                     aria-invalid={Boolean(errors.email)}
-                    className={`mt-1.5 h-10 w-full rounded-xl border px-3.5 text-[13px] text-[#0D2534] placeholder:text-[#6B7E8A] transition-all focus:bg-white focus:ring-2 focus:outline-none ${
+                    className={`mt-1.5 h-11 w-full rounded-xl border px-3.5 text-[13px] text-[#0D2534] placeholder:text-[#6B7E8A] transition-all focus:bg-white focus:ring-2 focus:outline-none ${
                       errors.email
                         ? 'border-red-400 bg-red-50/40 focus:border-red-500 focus:ring-red-500/15'
                         : 'border-[#C3D4E0] bg-white focus:border-[#285E7B] focus:ring-[#285E7B]/15'
@@ -827,17 +952,64 @@ export function QuoteSection({
                   )}
                 </div>
               </div>
+
+              {/* Mobile & Tablet Quick Jump to Summary Tab */}
+              <div className="mt-5 border-t border-[#E4EDF3] pt-4 lg:hidden">
+                <button
+                  type="button"
+                  onClick={() => setMobileTab('summary')}
+                  className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-[#0D2534] px-4 py-3 text-sm font-bold text-white shadow-[0_10px_24px_rgba(13,37,52,0.18)] transition-colors hover:bg-[#285E7B]"
+                >
+                  <QuoteDocSvg className="h-4 w-4 shrink-0 text-[#A8D1E7]" />
+                  <span>Revisar resumo e enviar ({progress.percent}%)</span>
+                </button>
+              </div>
             </div>
           </div>
 
-          {/* RIGHT: Structured Quote Summary & Direct Dispatch (5 Cols) */}
-          <SpotlightSurface className="flex flex-col justify-between overflow-hidden rounded-2xl border border-[#193A4F] bg-[#0D2534] text-white shadow-[0_18px_46px_rgba(7,23,34,0.18)] lg:col-span-5">
-            {/* Full-Width Progress Bar */}
-            <div className="relative z-10 border-b border-white/10 bg-[#081A26] px-5 py-4 sm:px-7">
-              <div className="flex items-baseline justify-between gap-2 text-xs">
+          {/* RIGHT: Executive Live Summary Panel (Fixed Header + Standardized Brand Grid + Clean Alignment) */}
+          <SpotlightSurface
+            className={`flex-col justify-between overflow-hidden rounded-2xl border border-[#193A4F] bg-[#0D2534] text-white shadow-[0_18px_46px_rgba(7,23,34,0.18)] lg:col-span-5 lg:flex ${
+              mobileTab === 'summary' ? 'flex' : 'hidden'
+            }`}
+          >
+            {/* Fixed Executive Summary Top Band */}
+            <div className="relative z-10 shrink-0 border-b border-white/10 bg-[#081A26] px-5 py-4 sm:px-7 sm:py-5">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="font-mono text-[10.5px] font-semibold tracking-[0.1em] uppercase text-[#9ECBE2]">
+                    Proposta executiva
+                  </p>
+                  <h3 className="mt-1 font-display text-lg font-bold tracking-tight text-white sm:text-xl">
+                    Proposta pronta para envio
+                  </h3>
+                </div>
+                {hasAnyFilledField && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onResetDraft();
+                      setErrors({});
+                      setNewItemName('');
+                      setCnpjLookup({ tone: 'idle', message: '' });
+                      setCepLookup({ tone: 'idle', message: '' });
+                      setLastDispatchedPdfUrl(null);
+                      setLastDispatchedWhatsAppUrl(null);
+                      lastFetchedCnpjRef.current = '';
+                      lastFetchedCepRef.current = '';
+                    }}
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-white/12 bg-white/[0.05] px-2.5 py-1.5 text-xs font-medium text-[#A8D1E7] transition-colors hover:bg-white/12 hover:text-white"
+                  >
+                    <ResetSvg className="h-3.5 w-3.5" />
+                    <span>Limpar</span>
+                  </button>
+                )}
+              </div>
+
+              <div className="mt-3.5 flex items-baseline justify-between gap-2 text-xs">
                 <span
                   data-testid="quote-progress-headline"
-                  className="font-semibold text-[#E8F2F8]"
+                  className="font-medium text-[#C8DFEC]"
                 >
                   {progress.statusHeadline}
                 </span>
@@ -854,7 +1026,7 @@ export function QuoteSection({
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={progress.percent}
-                className="mt-2 h-2 w-full overflow-hidden rounded-full bg-white/12"
+                className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-white/12"
               >
                 <motion.div
                   initial={false}
@@ -869,247 +1041,278 @@ export function QuoteSection({
               </div>
             </div>
 
-            <div className="relative z-10 flex flex-1 flex-col p-5 sm:p-7">
-              <div className="flex items-start justify-between gap-3 border-b border-white/10 pb-4">
-                <div>
-                  <p className="font-mono text-[11px] font-semibold tracking-[0.08em] uppercase text-[#9ECBE2]">
-                    Resumo do pedido
-                  </p>
-                  <h3 className="mt-1 font-display text-xl font-bold tracking-tight text-white">
-                    Sua lista pronta para envio
-                  </h3>
+            {/* Clean Modern Structured Preview Body */}
+            <div className="relative z-10 flex flex-1 flex-col space-y-5 p-5 sm:p-7">
+              {/* 1. Standardized Selected Brands Grid (Pure White Logo Plates) */}
+              <div>
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.09em] text-[#9ECBE2]">
+                    Fábricas selecionadas
+                  </span>
+                  <span className="font-mono text-[11px] text-[#8FB4C9] tabular-nums">
+                    {selectedBrandObjects.length > 0
+                      ? `${selectedBrandObjects.length} ${selectedBrandObjects.length === 1 ? 'indústria' : 'indústrias'}`
+                      : 'Aguardando seleção'}
+                  </span>
                 </div>
-                {hasAnyFilledField && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onResetDraft();
-                      setErrors({});
-                      setNewItemName('');
-                      setCnpjLookup({ tone: 'idle', message: '' });
-                      setCepLookup({ tone: 'idle', message: '' });
-                      lastFetchedCnpjRef.current = '';
-                      lastFetchedCepRef.current = '';
-                    }}
-                    className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#A8D1E7] transition-colors hover:bg-white/10 hover:text-white"
+
+                {selectedBrandObjects.length > 0 ? (
+                  <div
+                    data-testid="quote-summary-brand-logos"
+                    className={`mt-2.5 flex flex-wrap gap-2.5 sm:grid ${
+                      getBrandGridColumnCount(selectedBrandObjects.length) === 1
+                        ? 'sm:grid-cols-1'
+                        : getBrandGridColumnCount(
+                              selectedBrandObjects.length,
+                            ) === 2
+                          ? 'sm:grid-cols-2'
+                          : 'sm:grid-cols-3'
+                    }`}
                   >
-                    <ResetSvg className="h-3.5 w-3.5" />
-                    <span>Limpar</span>
-                  </button>
+                    {selectedBrandObjects.map((brand) => (
+                      <div
+                        key={brand.id}
+                        className="flex h-12 min-w-[116px] flex-[1_1_116px] items-center justify-center overflow-hidden rounded-xl bg-white px-3 shadow-[0_4px_14px_rgba(0,0,0,0.16)] sm:min-w-0 sm:flex-none"
+                      >
+                        <img
+                          src={brand.logo}
+                          alt={brand.name}
+                          referrerPolicy="no-referrer"
+                          className={`${SUMMARY_LOGO_SIZE[brand.id]} w-auto object-contain`}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="mt-2.5 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-3 text-xs text-[#9EB9C8]">
+                    As fábricas escolhidas aparecem padronizadas aqui e no PDF.
+                  </div>
                 )}
               </div>
 
-              {/* Structured Live Summary Sections */}
-              <div className="mt-5 flex-1 space-y-4">
-                {/* Fábricas */}
-                <div className="rounded-xl border border-white/12 bg-white/[0.05] p-4">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-[#9ECBE2]">
-                      Fábricas
-                    </span>
-                    <span className="font-mono text-[11px] text-[#8FB4C9] tabular-nums">
-                      {selectedBrandObjects.length > 0
-                        ? `${selectedBrandObjects.length} selecionada${selectedBrandObjects.length > 1 ? 's' : ''}`
-                        : 'Nenhuma marcada'}
-                    </span>
-                  </div>
-                  {selectedBrandObjects.length > 0 ? (
-                    <div className="mt-2.5 flex flex-wrap gap-1.5">
-                      {selectedBrandObjects.map((brand) => (
-                        <span
-                          key={brand.id}
-                          className="inline-flex items-center rounded-lg bg-white/14 px-2.5 py-1 text-xs font-semibold text-white"
-                        >
-                          {brand.name}
-                        </span>
-                      ))}
-                    </div>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => focusFieldById('quote-step-scope')}
-                      className="mt-2 text-left text-xs text-[#9EB9C8] transition-colors hover:text-white"
-                    >
-                      Selecione Roma Pincéis, Soprano ou Carbografite ao lado.
-                    </button>
-                  )}
+              {/* 2. Clean Numbered Products Scope */}
+              <div className="border-t border-white/10 pt-4">
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.09em] text-[#9ECBE2]">
+                    Produtos e linhas
+                  </span>
+                  <span className="font-mono text-[11px] text-[#8FB4C9] tabular-nums">
+                    {quoteItems.length}{' '}
+                    {quoteItems.length === 1 ? 'item' : 'itens'}
+                  </span>
                 </div>
 
-                {/* Produtos listados (Única lista de itens, com remoção direta) */}
-                <div className="rounded-xl border border-white/12 bg-white/[0.05] p-4">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-[#9ECBE2]">
-                      Produtos na cotação
-                    </span>
-                    <span className="font-mono text-[11px] text-[#8FB4C9] tabular-nums">
-                      {quoteItems.length}{' '}
-                      {quoteItems.length === 1 ? 'item' : 'itens'}
-                    </span>
-                  </div>
-
-                  {quoteItems.length > 0 ? (
-                    <ul
-                      data-testid="quote-summary-items"
-                      className="mt-2.5 space-y-1.5 text-xs text-[#E4EFF5]"
-                    >
-                      {quoteItems.map((item) => (
-                        <li
-                          key={item.id}
-                          className="flex items-center justify-between gap-2 rounded-lg bg-white/[0.06] px-2.5 py-1.5"
-                        >
+                {quoteItems.length > 0 ? (
+                  <ul
+                    data-testid="quote-summary-items"
+                    className="mt-2.5 divide-y divide-white/8 overflow-hidden rounded-xl border border-white/12 bg-white/[0.04] text-xs text-[#E4EFF5]"
+                  >
+                    {quoteItems.map((item, idx) => (
+                      <li
+                        key={item.id}
+                        className="flex items-center justify-between gap-2.5 px-3 py-2"
+                      >
+                        <div className="flex min-w-0 items-baseline gap-2.5">
+                          <span className="font-mono text-[10.5px] font-semibold text-[#8FC5E3] tabular-nums">
+                            {String(idx + 1).padStart(2, '0')}
+                          </span>
                           <span className="truncate font-medium text-white">
                             {item.name}
                           </span>
-                          <button
-                            type="button"
-                            onClick={() => handleRemoveItem(item.id)}
-                            aria-label={`Remover ${item.name}`}
-                            className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-[#9EB9C8] transition-colors hover:bg-white/15 hover:text-white"
-                          >
-                            <X className="h-3.5 w-3.5" aria-hidden="true" />
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <p className="mt-2 text-xs text-[#9EB9C8]">
-                      Os produtos escolhidos ao lado aparecem aqui.
-                    </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveItem(item.id)}
+                          aria-label={`Remover ${item.name}`}
+                          className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-[#9EB9C8] transition-colors hover:bg-white/15 hover:text-white"
+                        >
+                          <X className="h-3.5 w-3.5" aria-hidden="true" />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="mt-2 text-xs text-[#9EB9C8]">
+                    Nenhuma linha específica adicionada até o momento.
+                  </p>
+                )}
+
+                {draft.itemsDescription.trim() && (
+                  <p className="mt-2.5 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-xs leading-relaxed text-[#C7DBE6]">
+                    {draft.itemsDescription.trim()}
+                  </p>
+                )}
+              </div>
+
+              {/* 3. Clean Dynamic Flex-Wrap Executive Identification Grid */}
+              <div className="border-t border-white/10 pt-4">
+                <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.09em] text-[#9ECBE2]">
+                  Identificação do solicitante
+                </span>
+                <dl className="mt-2.5 flex flex-wrap gap-x-5 gap-y-3 rounded-xl border border-white/12 bg-white/[0.04] p-3.5 sm:grid sm:grid-cols-2">
+                  <div className="min-w-[122px] flex-[1_1_122px] sm:min-w-0">
+                    <dt className="font-mono text-[9.5px] uppercase tracking-[0.07em] text-[#8FB4C9]">
+                      Empresa
+                    </dt>
+                    <dd
+                      className={`mt-0.5 truncate text-xs ${
+                        draft.companyName.trim()
+                          ? 'font-semibold text-white'
+                          : 'text-[#7396AA]'
+                      }`}
+                    >
+                      {draft.companyName.trim() || '—'}
+                    </dd>
+                  </div>
+
+                  {draft.cnpj.trim() && (
+                    <div className="min-w-[122px] flex-[1_1_122px] sm:min-w-0">
+                      <dt className="font-mono text-[9.5px] uppercase tracking-[0.07em] text-[#8FB4C9]">
+                        CNPJ
+                      </dt>
+                      <dd className="mt-0.5 truncate font-mono text-xs font-semibold text-white tabular-nums">
+                        {draft.cnpj.trim()}
+                      </dd>
+                    </div>
                   )}
 
-                  {draft.itemsDescription.trim() && (
-                    <p className="mt-2.5 border-t border-white/10 pt-2.5 text-xs leading-relaxed text-[#C7DBE6]">
-                      {draft.itemsDescription.trim()}
-                    </p>
-                  )}
-                </div>
+                  <div className="min-w-[122px] flex-[1_1_122px] sm:min-w-0">
+                    <dt className="font-mono text-[9.5px] uppercase tracking-[0.07em] text-[#8FB4C9]">
+                      Cidade / UF
+                    </dt>
+                    <dd
+                      className={`mt-0.5 truncate text-xs ${
+                        draft.city.trim()
+                          ? 'font-semibold text-white'
+                          : 'text-[#7396AA]'
+                      }`}
+                    >
+                      {draft.city.trim()
+                        ? draft.cep.trim()
+                          ? `${draft.city.trim()} · ${draft.cep.trim()}`
+                          : draft.city.trim()
+                        : '—'}
+                    </dd>
+                  </div>
 
-                {/* Identificação da empresa */}
-                <div className="rounded-xl border border-white/12 bg-white/[0.05] p-4">
-                  <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-[#9ECBE2]">
-                    Identificação da empresa
-                  </span>
-                  <dl className="mt-2.5 space-y-2 text-xs">
-                    <div className="flex items-center justify-between gap-3">
-                      <dt className="text-[#9EB9C8]">Empresa</dt>
-                      <dd className="truncate font-semibold text-white">
-                        {draft.companyName.trim() ? (
-                          draft.companyName.trim()
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => focusFieldById('quote-company-name')}
-                            className="font-normal text-[#8FB4C9] underline decoration-white/25 underline-offset-2 hover:text-white"
-                          >
-                            Informar empresa
-                          </button>
-                        )}
-                      </dd>
-                    </div>
-                    <div className="flex items-center justify-between gap-3">
-                      <dt className="text-[#9EB9C8]">CNPJ</dt>
-                      <dd className="font-mono text-[#DCEBF4] tabular-nums">
-                        {draft.cnpj.trim() ? (
-                          draft.cnpj.trim()
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => focusFieldById('quote-cnpj')}
-                            className="font-sans font-normal text-[#8FB4C9] underline decoration-white/25 underline-offset-2 hover:text-white"
-                          >
-                            Informar CNPJ
-                          </button>
-                        )}
-                      </dd>
-                    </div>
-                    <div className="flex items-center justify-between gap-3">
-                      <dt className="text-[#9EB9C8]">Cidade</dt>
-                      <dd className="truncate font-semibold text-white">
-                        {draft.city.trim() ? (
-                          draft.city.trim()
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => focusFieldById('quote-city')}
-                            className="font-normal text-[#8FB4C9] underline decoration-white/25 underline-offset-2 hover:text-white"
-                          >
-                            Selecionar cidade
-                          </button>
-                        )}
-                      </dd>
-                    </div>
-                    {draft.cep.trim() && (
-                      <div className="flex items-center justify-between gap-3">
-                        <dt className="text-[#9EB9C8]">CEP</dt>
-                        <dd className="font-mono text-[#DCEBF4] tabular-nums">
-                          {draft.cep.trim()}
-                        </dd>
-                      </div>
-                    )}
-                    <div className="flex items-center justify-between gap-3">
-                      <dt className="text-[#9EB9C8]">WhatsApp</dt>
-                      <dd className="font-mono text-[#DCEBF4] tabular-nums">
-                        {draft.whatsapp.trim() ? (
-                          draft.whatsapp.trim()
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => focusFieldById('quote-whatsapp')}
-                            className="font-sans font-normal text-[#8FB4C9] underline decoration-white/25 underline-offset-2 hover:text-white"
-                          >
-                            Informar WhatsApp
-                          </button>
-                        )}
-                      </dd>
-                    </div>
-                    <div className="flex items-center justify-between gap-3">
-                      <dt className="text-[#9EB9C8]">E-mail</dt>
-                      <dd className="truncate text-[#DCEBF4]">
-                        {draft.email.trim() ? (
-                          draft.email.trim()
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => focusFieldById('quote-email')}
-                            className="font-normal text-[#8FB4C9] underline decoration-white/25 underline-offset-2 hover:text-white"
-                          >
-                            Informar e-mail
-                          </button>
-                        )}
-                      </dd>
-                    </div>
-                  </dl>
-                </div>
+                  <div className="min-w-[122px] flex-[1_1_122px] sm:min-w-0">
+                    <dt className="font-mono text-[9.5px] uppercase tracking-[0.07em] text-[#8FB4C9]">
+                      WhatsApp
+                    </dt>
+                    <dd
+                      className={`mt-0.5 truncate font-mono text-xs tabular-nums ${
+                        draft.whatsapp.trim()
+                          ? 'font-semibold text-white'
+                          : 'text-[#7396AA]'
+                      }`}
+                    >
+                      {draft.whatsapp.trim() || '—'}
+                    </dd>
+                  </div>
+
+                  <div className="min-w-[180px] flex-[1_1_100%] sm:col-span-2 sm:min-w-0">
+                    <dt className="font-mono text-[9.5px] uppercase tracking-[0.07em] text-[#8FB4C9]">
+                      E-mail
+                    </dt>
+                    <dd
+                      className={`mt-0.5 break-words [overflow-wrap:anywhere] text-xs ${
+                        draft.email.trim()
+                          ? 'font-medium text-[#E4EFF5]'
+                          : 'text-[#7396AA]'
+                      }`}
+                    >
+                      {draft.email.trim() || '—'}
+                    </dd>
+                  </div>
+                </dl>
               </div>
             </div>
 
-            {/* Bottom Direct Dispatch Action + Centered, Balanced CNPJ Notice */}
-            <div className="relative z-10 space-y-4 border-t border-white/10 bg-[#081A26] p-5 sm:p-6">
-              <motion.a
-                href={whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={handleWhatsAppClick}
-                whileHover={{ y: -1.5, scale: 1.01 }}
-                whileTap={{ scale: 0.98 }}
-                transition={TACTILE_SPRING}
-                data-testid="quote-submit-button"
-                className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-bold text-[#0D2534] shadow-[0_10px_24px_rgba(0,0,0,0.22)] transition-colors duration-150 hover:bg-[#DCEBF4]"
-              >
-                <WhatsAppBubbleSvg className="h-4 w-4 shrink-0 text-[#285E7B]" />
-                <span>Enviar orçamento</span>
-              </motion.a>
+            {/* Bottom Direct Dispatch Actions + Executive PDF Report Button */}
+            <div className="relative z-10 shrink-0 space-y-3 border-t border-white/10 bg-[#081A26] p-5 sm:p-6">
+              <div className="flex flex-wrap gap-2.5 lg:flex-col">
+                <motion.button
+                  type="button"
+                  onClick={() => void handleDirectWhatsAppDispatch()}
+                  disabled={isDispatchingWhatsApp}
+                  whileHover={{ y: -1.5, scale: 1.01 }}
+                  whileTap={{ scale: 0.98 }}
+                  transition={TACTILE_SPRING}
+                  data-testid="quote-submit-button"
+                  className="inline-flex min-h-[48px] min-w-[168px] flex-[1_1_168px] items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-[#0D2534] shadow-[0_10px_24px_rgba(0,0,0,0.22)] transition-colors duration-150 hover:bg-[#DCEBF4] disabled:cursor-wait disabled:opacity-75 lg:w-full lg:flex-none lg:px-5"
+                >
+                  {isDispatchingWhatsApp ? (
+                    <Loader2 className="h-4 w-4 shrink-0 animate-spin text-[#285E7B]" />
+                  ) : (
+                    <WhatsAppBubbleSvg className="h-4 w-4 shrink-0 text-[#285E7B]" />
+                  )}
+                  <span>
+                    {isDispatchingWhatsApp
+                      ? 'Gerando PDF e enviando...'
+                      : 'Enviar no WhatsApp'}
+                  </span>
+                </motion.button>
+
+                <motion.button
+                  type="button"
+                  onClick={handleOpenDraftReport}
+                  whileHover={{ y: -1 }}
+                  whileTap={{ scale: 0.98 }}
+                  transition={TACTILE_SPRING}
+                  data-testid="quote-generate-report-btn"
+                  className="inline-flex min-h-[44px] min-w-[168px] flex-[1_1_168px] items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/[0.08] px-4 py-2 text-xs font-bold text-white transition-colors duration-150 hover:border-[#8FC5E3] hover:bg-white/[0.14] sm:text-sm lg:w-full lg:flex-none lg:px-5"
+                >
+                  <QuoteDocSvg className="h-4 w-4 shrink-0 text-[#8FC5E3]" />
+                  <span>Gerar proposta executiva (PDF)</span>
+                </motion.button>
+              </div>
+
+              {(lastDispatchedPdfUrl || lastDispatchedWhatsAppUrl) && (
+                <div className="flex flex-wrap gap-2">
+                  {lastDispatchedPdfUrl && (
+                    <a
+                      href={lastDispatchedPdfUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      data-testid="quote-dispatched-pdf-link"
+                      className="flex min-h-[38px] min-w-[126px] flex-[1_1_126px] items-center justify-center gap-1.5 rounded-xl border border-[#6ED4A8]/35 bg-[#123042]/70 px-3 py-2 text-xs font-semibold text-[#C8F0DF] transition-colors hover:border-[#6ED4A8]/70 hover:text-white"
+                    >
+                      <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[#6ED4A8]" />
+                      <span>Abrir último PDF</span>
+                    </a>
+                  )}
+                  {lastDispatchedWhatsAppUrl && (
+                    <a
+                      href={lastDispatchedWhatsAppUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      data-testid="quote-dispatched-whatsapp-link"
+                      className="flex min-h-[38px] min-w-[126px] flex-[1_1_126px] items-center justify-center gap-1.5 rounded-xl border border-[#8FC5E3]/35 bg-[#123042]/70 px-3 py-2 text-xs font-semibold text-[#D6ECF7] transition-colors hover:border-[#8FC5E3]/70 hover:text-white"
+                    >
+                      <WhatsAppBubbleSvg className="h-3.5 w-3.5 shrink-0 text-[#8FC5E3]" />
+                      <span>Abrir WhatsApp</span>
+                    </a>
+                  )}
+                </div>
+              )}
 
               <div className="flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-center">
                 <IndustryBadgeSvg className="h-4 w-4 shrink-0 text-[#8FC5E3]" />
                 <span className="text-[11.5px] font-medium text-[#C9DFEC]">
-                  Exclusivo para empresas com CNPJ e Inscrição Estadual
+                  Atendimento aberto para todas as cidades · Envio com PDF
+                  automático
                 </span>
               </div>
             </div>
           </SpotlightSurface>
         </div>
-      </div>
+      </SectionReveal>
+
+      <QuoteReportModal
+        report={activeReport}
+        quoteDraft={draft}
+        onClose={() => setActiveReport(null)}
+      />
     </section>
   );
 }

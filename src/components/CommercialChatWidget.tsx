@@ -12,7 +12,6 @@ import {
   useSpring,
 } from 'framer-motion';
 import {
-  ChevronRight,
   ExternalLink,
   Loader2,
   MapPin,
@@ -395,12 +394,14 @@ export function CommercialChatWidget() {
   };
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-4 z-40 sm:bottom-5">
-      <div className="mx-auto flex max-w-[1280px] justify-end px-4 sm:px-8 lg:px-10">
+    <div
+      ref={dockRef}
+      className="pointer-events-none fixed inset-x-0 bottom-[max(0.85rem,env(safe-area-inset-bottom))] z-50 sm:bottom-5"
+    >
+      <div className="mx-auto flex max-w-[1376px] justify-end px-3 sm:px-6 lg:px-8">
         <div
-          ref={dockRef}
           data-testid="floating-contact-dock"
-          className="pointer-events-auto flex flex-col items-end gap-3"
+          className="pointer-events-auto flex flex-col items-end gap-2.5 sm:gap-3"
         >
           {/* High-Contrast Site-Matched Tira-Dúvidas Drawer */}
           <AnimatePresence>
@@ -415,22 +416,22 @@ export function CommercialChatWidget() {
                 exit={{ opacity: 0, y: 12, scale: 0.95 }}
                 transition={FLUID_SPRING}
                 style={{ transformOrigin: 'bottom right' }}
-                className="flex h-[540px] max-h-[78vh] w-[calc(100vw-2rem)] max-w-[400px] flex-col overflow-hidden rounded-3xl border border-[#16394E]/25 bg-white shadow-[0_28px_70px_rgba(7,23,34,0.38)]"
+                className="flex h-[500px] max-h-[76dvh] w-[calc(100vw-1.5rem)] max-w-[400px] flex-col overflow-hidden rounded-3xl border border-[#16394E]/25 bg-white shadow-[0_28px_70px_rgba(7,23,34,0.38)]"
               >
                 {/* Header */}
-                <div className="flex items-center justify-between gap-3 border-b border-white/10 bg-[#0B2231] px-5 py-3.5 text-white">
-                  <div className="flex items-center gap-3">
+                <div className="flex items-center justify-between gap-2.5 border-b border-white/10 bg-[#0B2231] px-4 py-3.5 text-white sm:gap-3 sm:px-5">
+                  <div className="flex min-w-0 flex-1 items-center gap-3">
                     <span
                       aria-hidden="true"
                       className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-[#285E7B] text-white shadow-[0_6px_14px_rgba(0,0,0,0.22)]"
                     >
                       <MessageCircleQuestion className="h-4.5 w-4.5" />
                     </span>
-                    <div>
-                      <h2 className="font-display text-sm font-bold tracking-tight">
+                    <div className="min-w-0">
+                      <h2 className="truncate font-display text-sm font-bold tracking-tight">
                         Tira-dúvidas Cluis
                       </h2>
-                      <p className="text-[11px] text-[#B8D9EA]">
+                      <p className="truncate text-[11px] text-[#B8D9EA]">
                         Produtos, pedidos e rotas na região
                       </p>
                     </div>
@@ -562,10 +563,6 @@ export function CommercialChatWidget() {
                                 </span>
                                 <span className="leading-snug">{item.text}</span>
                               </span>
-                              <ChevronRight
-                                className="h-3.5 w-3.5 shrink-0 text-[#6F8796] transition-transform group-hover:translate-x-0.5 group-hover:text-[#0D2534]"
-                                aria-hidden="true"
-                              />
                             </motion.button>
                           );
                         })}
@@ -610,7 +607,7 @@ export function CommercialChatWidget() {
                       placeholder="Digite sua dúvida ou cidade..."
                       aria-label="Mensagem para o tira-dúvidas Cluis"
                       disabled={sending}
-                      className="min-h-[40px] flex-1 rounded-full border border-[#B8CAD6] bg-[#F4F8FB] px-4 text-sm text-[#0D2534] placeholder:text-[#667B88] transition-colors focus:border-[#16394E] focus:bg-white focus:outline-none disabled:opacity-60"
+                      className="min-h-[40px] min-w-0 flex-1 rounded-full border border-[#B8CAD6] bg-[#F4F8FB] px-4 text-sm text-[#0D2534] placeholder:text-[#667B88] transition-colors focus:border-[#16394E] focus:bg-white focus:outline-none disabled:opacity-60"
                     />
                     <motion.button
                       type="submit"
@@ -629,14 +626,15 @@ export function CommercialChatWidget() {
             )}
           </AnimatePresence>
 
-          {/* Sleek Rounded-Full Magnetic Dock (React Bits Dock Inspired) */}
+          {/* Discreet Floating Editorial Contact Dock (All Viewports — Zero Bottom Bar on Mobile) */}
           <motion.div
             role="group"
             aria-label="Atalhos de contato Cluis"
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.36, delay: 0.2, ease: FLUID_EASE }}
-            className="flex items-center gap-1.5 rounded-full border border-white/18 bg-[#071722]/94 p-1.5 shadow-[0_18px_42px_rgba(7,23,34,0.42)] backdrop-blur-md"
+            whileHover={{ y: -2 }}
+            transition={{ duration: 0.32, ease: FLUID_EASE }}
+            className="flex max-w-[calc(100vw-1.5rem)] items-center gap-1.5 rounded-full border border-white/22 bg-[#071722]/95 p-1.5 shadow-[0_18px_44px_rgba(7,23,34,0.48),inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-xl"
           >
             <MagneticDockControl
               icon={
@@ -666,7 +664,6 @@ export function CommercialChatWidget() {
             <MagneticDockControl
               icon={<WhatsAppBubbleSvg className="h-4.5 w-4.5 shrink-0" />}
               label="WhatsApp"
-              alwaysShowLabelOnTouch
               ariaLabel={`Abrir WhatsApp comercial ${PRIMARY_CONTACT.phoneDisplay}`}
               variant="whatsapp"
               href={directWhatsAppUrl}
