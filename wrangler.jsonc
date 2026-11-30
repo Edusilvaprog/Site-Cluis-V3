@@ -1,7 +1,7 @@
 {
-  // V3 de demonstração: publica em cluis-v3.<conta>.workers.dev,
+  // V3 de demonstração: publica em site-cluis-v3.<conta>.workers.dev,
   // sem tocar no domínio oficial cluisrepresentacao.com.br.
-  "name": "cluis-v3",
+  "name": "site-cluis-v3",
   "main": "worker/index.ts",
   "compatibility_date": "2026-10-08",
   "workers_dev": true,
