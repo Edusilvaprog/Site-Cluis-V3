@@ -5,22 +5,13 @@ import { BRANDS, type BrandId, type ProductLine } from '../data/cluisData';
 import { CheckDrawSvg, QuoteDocSvg } from './CluisIcons';
 import { FLUID_EASE, FLUID_SPRING, TACTILE_SPRING } from './MotionPrimitives';
 import { SafeImage } from './SafeImage';
+import { BrandLogo } from './BrandLogo';
 
 interface LineDetailModalProps {
   line: ProductLine | null;
   onClose: () => void;
   onRequestQuoteForLine: (line: ProductLine) => void;
 }
-
-/**
- * Calibrated logo heights for roma-pinceis-clean (4.25:1), soprano (7.04:1),
- * and carbografite (6.02:1) so opening ANY product shows a uniform brand header.
- */
-const MODAL_LOGO_OPTICAL_CLASS: Record<BrandId, string> = {
-  roma: 'h-[28px] sm:h-[32px] max-w-[140px]',
-  soprano: 'h-[22px] sm:h-[24px] max-w-[172px]',
-  carbografite: 'h-[24px] sm:h-[27px] max-w-[168px]',
-};
 
 export function LineDetailModal({
   line,
@@ -97,13 +88,11 @@ export function LineDetailModal({
             {/* Right Column: Standardized Brand Mark, Highlights & Quote CTA */}
             <div className="flex min-w-0 flex-col justify-between p-5 sm:p-7 lg:col-span-6">
               <div className="min-w-0">
-                <div className="flex h-11 items-center border-b border-[#E6EDF2] pb-4 pr-10">
-                  <img
-                    src={brand.logo}
-                    alt={brand.name}
-                    data-testid="modal-brand-logo"
-                    className={`w-auto object-contain ${MODAL_LOGO_OPTICAL_CLASS[brand.id]}`}
-                  />
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-[#E6EDF2] pb-4 pr-12">
+                  <BrandLogo brand={brand} size="md" />
+                  <span className="text-xs font-semibold text-[#285E7B]">
+                    {brand.specialty}
+                  </span>
                 </div>
 
                 <h3
@@ -134,6 +123,15 @@ export function LineDetailModal({
                       </li>
                     ))}
                   </ul>
+                </div>
+
+                <div className="mt-5 border-t border-[#E6EDF2] pt-4">
+                  <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[#285E7B]">
+                    Sobre a {brand.shortName}
+                  </p>
+                  <p className="mt-2 text-sm leading-relaxed text-[#425663]">
+                    {brand.origin}, desde {brand.since}. {brand.highlight}.
+                  </p>
                 </div>
               </div>
 

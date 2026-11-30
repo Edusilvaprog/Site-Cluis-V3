@@ -6,6 +6,7 @@ import {
   type BrandInfo,
 } from '../data/cluisData';
 import { buildWhatsAppUrl, type B2BQuoteDraft } from './quoteLogic';
+import { getBrandLogoBox } from './brandLogoSizing';
 
 export interface PdfLoadedImageAsset {
   dataUrl: string;
@@ -55,26 +56,29 @@ export interface ExecutiveClientGridItem {
 
 export type ExecutiveBrandCardLayout = 'horizontal' | 'two-col' | 'three-col';
 
-/**
- * Standardized optical bounding box (in PDF points) for the Cluis Representações
- * primary logomark inside the dark executive header plate.
- */
+/** Caixa do logo da Cluis no cabeçalho do PDF (em pontos). */
 export const STANDARDIZED_CLUIS_LOGO_PDF_BOX = {
-  maxW: 96,
-  maxH: 36,
+  maxW: 84,
+  maxH: 44,
 } as const;
 
 /**
- * Standardized optical bounding boxes (in PDF points) inside pure-white brand cells
- * so Roma (4.26:1), Soprano (7.04:1), and Carbografite (6.02:1) share balanced visual mass.
+ * Caixas dos logos das fábricas no PDF, com o mesmo padrão de área usado
+ * no site (brandLogoSizing). A altura tem 1pt de folga para a largura mandar.
  */
+const PDF_LOGO_AREA = 1700;
+function pdfLogoBox(id: BrandId) {
+  const box = getBrandLogoBox(id, PDF_LOGO_AREA);
+  return { maxW: box.width, maxH: box.height + 1 };
+}
 export const STANDARDIZED_BRAND_LOGO_PDF_BOX: Record<
   BrandId,
   { maxW: number; maxH: number }
 > = {
-  roma: { maxW: 88, maxH: 21 },
-  soprano: { maxW: 110, maxH: 16 },
-  carbografite: { maxW: 108, maxH: 18.5 },
+  roma: pdfLogoBox('roma'),
+  soprano: pdfLogoBox('soprano'),
+  carbografite: pdfLogoBox('carbografite'),
+  pabovi: pdfLogoBox('pabovi'),
 };
 
 function normalizeLabel(value: string): string {
@@ -103,6 +107,8 @@ export function resolveSelectedBrandIds(brandLabels: string[]): BrandId[] {
       matched = 'soprano';
     } else if (normalized.includes('carbografite')) {
       matched = 'carbografite';
+    } else if (normalized.includes('pabovi')) {
+      matched = 'pabovi';
     }
 
     if (matched && !seen.has(matched)) {
@@ -174,60 +180,46 @@ export function buildExecutiveProposalWhatsAppMessage(
   pdfUrl?: string | null,
 ): string {
   const lines: string[] = [
-    '*PROPOSTA EXECUTIVA DE COTAÇÃO — CLUIS REPRESENTAÇÕES*',
-    `Protocolo: ${proposal.protocol}`,
-    `Emitida em: ${proposal.createdAtDisplay}`,
+    `Olá, ${PRIMARY_CONTACT.name}! Segue meu pedido de orçamento.`,
     '',
-    '*IDENTIFICAÇÃO DO SOLICITANTE*',
+    `*Pedido de orçamento ${proposal.protocol}*`,
   ];
 
-  if (proposal.companyName) {
-    lines.push(`Empresa / Solicitante: ${proposal.companyName}`);
-  }
-  if (proposal.cnpj) {
-    lines.push(`CNPJ: ${proposal.cnpj}`);
-  }
+  if (proposal.companyName) lines.push(`Empresa: ${proposal.companyName}`);
+  if (proposal.cnpj) lines.push(`CNPJ: ${proposal.cnpj}`);
   if (proposal.city || proposal.cep) {
     const location = proposal.city
       ? proposal.cep
-        ? `${proposal.city} (CEP ${proposal.cep})`
+        ? `${proposal.city}, CEP ${proposal.cep}`
         : proposal.city
       : `CEP ${proposal.cep}`;
-    lines.push(`Localidade: ${location}`);
+    lines.push(`Cidade: ${location}`);
   }
-  if (proposal.whatsapp) {
-    lines.push(`WhatsApp: ${proposal.whatsapp}`);
-  }
-  if (proposal.email) {
-    lines.push(`E-mail: ${proposal.email}`);
-  }
+  if (proposal.whatsapp) lines.push(`WhatsApp: ${proposal.whatsapp}`);
+  if (proposal.email) lines.push(`E-mail: ${proposal.email}`);
 
-  lines.push('');
-  lines.push('*ESCOPO DA PROPOSTA*');
-  lines.push(
-    `Fábricas selecionadas: ${proposal.brands.length > 0 ? proposal.brands.join(', ') : 'Portfólio Cluis'}`,
-  );
+  if (proposal.brands.length > 0) {
+    lines.push('');
+    lines.push(`*Fábricas:* ${proposal.brands.join(', ')}`);
+  }
 
   if (proposal.items.length > 0) {
-    lines.push('Linhas / Produtos solicitados:');
+    lines.push('');
+    lines.push('*Produtos:*');
     proposal.items.forEach((item, index) => {
-      lines.push(`  ${String(index + 1).padStart(2, '0')}. ${item}`);
+      lines.push(`${index + 1}. ${item}`);
     });
   }
 
   if (proposal.notes) {
-    lines.push(`Observações: ${proposal.notes}`);
+    lines.push('');
+    lines.push(`*Observações:* ${proposal.notes}`);
   }
 
   if (pdfUrl) {
     lines.push('');
-    lines.push(`Proposta em PDF: ${pdfUrl}`);
+    lines.push(`PDF do pedido: ${pdfUrl}`);
   }
-
-  lines.push('');
-  lines.push(
-    'Aguardando retorno com tabela e condições comerciais direto das fábricas.',
-  );
 
   return lines.join('\n');
 }
@@ -286,7 +278,7 @@ export function buildExecutiveClientGrid(
 
   const locationValue = city
     ? cep
-      ? `${city} · CEP ${cep}`
+      ? `${city}, CEP ${cep}`
       : city
     : cep
       ? `CEP ${cep}`
@@ -295,7 +287,7 @@ export function buildExecutiveClientGrid(
   const items: ExecutiveClientGridItem[] = [
     {
       id: 'company',
-      label: 'Empresa / Solicitante',
+      label: 'Empresa',
       value: company || '—',
       isEmpty: !company,
     },
@@ -313,7 +305,7 @@ export function buildExecutiveClientGrid(
   items.push(
     {
       id: 'location',
-      label: 'Cidade / Localidade',
+      label: 'Cidade',
       value: locationValue,
       isEmpty: locationValue === '—',
     },
@@ -321,7 +313,6 @@ export function buildExecutiveClientGrid(
       id: 'whatsapp',
       label: 'WhatsApp',
       value: whatsapp || '—',
-      monospace: Boolean(whatsapp),
       isEmpty: !whatsapp,
     },
     {
@@ -329,11 +320,6 @@ export function buildExecutiveClientGrid(
       label: 'E-mail',
       value: email || '—',
       isEmpty: !email,
-    },
-    {
-      id: 'representative',
-      label: 'Representante Comercial',
-      value: `${PRIMARY_CONTACT.name} · ${PRIMARY_CONTACT.phoneDisplay}`,
     },
   );
 
@@ -405,7 +391,7 @@ export function buildPdfWhatsAppFooterLinks(
   const brandsSnippet =
     report.brands.length > 0 ? ` (${report.brands.join(', ')})` : '';
 
-  const message = `Olá, ${PRIMARY_CONTACT.name}! Gostaria de acompanhar a proposta executiva ${report.protocol}${companySnippet}${brandsSnippet}.`;
+  const message = `Olá, ${PRIMARY_CONTACT.name}! Quero acompanhar o pedido de orçamento ${report.protocol}${companySnippet}${brandsSnippet}.`;
 
   return {
     attendantName: PRIMARY_CONTACT.name,

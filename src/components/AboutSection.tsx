@@ -7,18 +7,18 @@ import { TACTILE_SPRING } from './MotionPrimitives';
 const ABOUT_PILLARS = [
   {
     icon: Handshake,
-    title: 'Atendimento próximo no balcão',
-    body: 'Visitas presenciais nas lojas e suporte ágil pelo WhatsApp para conferir códigos, indicar linhas de maior giro e acompanhar cada pedido.',
+    title: 'Atendimento na sua loja',
+    body: 'Carlos visita o balcão e responde pelo WhatsApp: confere códigos, indica o que mais sai na região e acompanha o pedido até a entrega.',
   },
   {
     icon: MapPinned,
     title: 'Cobertura em 32 municípios',
-    body: 'Atuação dedicada em toda a Baixada Santista e no Vale do Ribeira, conhecendo o perfil e a demanda real de cada praça.',
+    body: 'Toda a Baixada Santista e o Vale do Ribeira, cidade por cidade. Conhecemos o que cada praça compra.',
   },
   {
     icon: Factory,
     title: 'Faturamento direto da fábrica',
-    body: 'Nota fiscal e boletos emitidos diretamente pela Roma Pincéis, Soprano ou Carbografite no CNPJ da sua loja, sem intermediários.',
+    body: 'A nota fiscal e os boletos saem da própria fábrica, no CNPJ da sua loja, sem intermediário.',
   },
 ];
 
@@ -43,7 +43,7 @@ export function AboutSection() {
                 Quem somos
               </p>
               <h2 className="mt-1.5 font-display text-2xl font-bold tracking-[-0.03em] text-[#0D2534] sm:text-3xl lg:text-[34px]">
-                Parceria comercial na região, com negócio direto na fábrica.
+                Representante na região, pedido direto com a fábrica.
               </h2>
             </BlurReveal>
 
@@ -55,7 +55,7 @@ export function AboutSection() {
                 conhece os lojistas da região e acompanha cada pedido de perto.
               </p>
               <p>
-                Representamos oficialmente a Roma Pincéis, a Soprano e a Carbografite.
+                Representamos a Roma Pincéis, a Soprano, a Carbografite e a Pabovi.
                 Visitamos lojas na Baixada Santista e no Vale do Ribeira e atendemos
                 empresas com CNPJ ativo de todo o Brasil, do orçamento até a chegada
                 da mercadoria.

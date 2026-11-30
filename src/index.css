@@ -101,21 +101,55 @@
    Full-Bleed Infinite Portfolio Brand Carousel — Immersive Floating Ribbon
    ============================================================================ */
 .brand-carousel {
-  --brand-slot: 256px;
-  --brand-gap: 84px;
-  --marquee-duration: 66s;
+  --brand-slot: 200px;
+  --brand-gap: 64px;
+  --marquee-duration: 48s;
   position: relative;
   width: 100%;
   max-width: 100%;
-  background: linear-gradient(180deg, #EDF3F7 0%, #E7EDF2 52%, #E2EBF2 100%);
-  border-top: 1px solid rgba(255, 255, 255, 0.72);
-  border-bottom: 1px solid #C8D6E1;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.85),
-    0 14px 32px -18px rgba(11, 34, 49, 0.22);
-  padding-block: 20px;
+  /* Faixa escura que continua a seção do mapa, no azul da marca */
+  background:
+    radial-gradient(ellipse 60% 120% at 50% 50%, rgba(40, 94, 123, 0.35), transparent 70%),
+    #0B2231;
+  border-block: 1px solid rgba(168, 209, 231, 0.12);
   overflow: hidden;
   isolation: isolate;
+}
+
+.brand-carousel-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 0;
+  max-width: 1376px;
+  margin-inline: auto;
+  padding: 0 32px;
+}
+
+
+
+/* Divisória fina inclinada entre os logos */
+.brand-carousel .brand-marquee-item::after {
+  content: "";
+  position: absolute;
+  right: calc(var(--brand-gap) / -2);
+  top: 50%;
+  width: 1px;
+  height: 26px;
+  background: linear-gradient(180deg, transparent, rgba(168, 209, 231, 0.4), transparent);
+  transform: translateY(-50%) rotate(18deg);
+}
+
+/* Logos em branco, acendem ao passar o mouse */
+.brand-carousel .brand-marquee-item img {
+  filter: brightness(0) invert(1);
+  opacity: 0.62;
+  transition: opacity 220ms ease, transform 260ms var(--t-ease-expo);
+}
+
+.brand-carousel .brand-marquee-item:hover img,
+.brand-carousel .brand-marquee-item:focus-visible img {
+  opacity: 1;
 }
 
 .brand-marquee-viewport {
@@ -165,7 +199,7 @@
   display: grid;
   place-items: center;
   width: var(--brand-slot);
-  height: 92px;
+  height: 96px;
   background: transparent;
   border: 0;
   border-radius: 14px;
@@ -175,85 +209,9 @@
     opacity 200ms ease;
 }
 
-.brand-carousel .brand-marquee-item::before {
-  content: "";
-  pointer-events: none;
-  position: absolute;
-  inset: 6px -10px;
-  border-radius: 9999px;
-  background: radial-gradient(
-    ellipse at center,
-    rgba(255, 255, 255, 0.72) 0%,
-    rgba(255, 255, 255, 0.24) 55%,
-    transparent 76%
-  );
-  opacity: 0;
-  transform: scale(0.92);
-  transition:
-    opacity 260ms var(--t-ease-expo),
-    transform 260ms var(--t-ease-expo);
-}
-
 .brand-carousel .brand-marquee-item:hover,
 .brand-carousel .brand-marquee-item:focus-visible {
-  transform: translateY(-4px) scale(1.04);
-}
-
-.brand-carousel .brand-marquee-item:hover::before,
-.brand-carousel .brand-marquee-item:focus-visible::before {
-  opacity: 1;
-  transform: scale(1);
-}
-
-.brand-carousel .represented-logo {
-  --logo-ratio: 1;
-  --logo-scale: 1;
-  --logo-height: min(37px, 15cqw);
-  position: relative;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 auto;
-  place-self: center;
-  width: calc(var(--logo-height) * var(--logo-ratio) * var(--logo-scale));
-  max-width: 100%;
-  height: auto;
-  margin: 0;
-  will-change: transform;
-  animation: brand-float 4.8s ease-in-out var(--float-delay, 0s) infinite;
-}
-
-.brand-marquee-track:hover .represented-logo,
-.brand-marquee-track:focus-within .represented-logo {
-  animation-play-state: paused;
-}
-
-/* Harmonized optical ratios slightly scaled up (~15%) for immersive full-bleed presence:
-   Roma ~195x46px, Soprano ~234x33px, Carbografite ~263x44px */
-.brand-carousel .represented-logo--roma {
-  --logo-ratio: 4.26;
-  --logo-scale: 1.24;
-}
-
-.brand-carousel .represented-logo--soprano {
-  --logo-ratio: 7.04;
-  --logo-scale: 0.90;
-}
-
-.brand-carousel .represented-logo--carbografite {
-  --logo-ratio: 6.02;
-  --logo-scale: 1.18;
-  max-width: calc(100% + 14px);
-}
-
-.brand-carousel .represented-logo > img {
-  display: block;
-  width: 100%;
-  height: auto;
-  max-width: none;
-  object-fit: contain;
-  mix-blend-mode: multiply;
+  transform: translateY(-3px);
 }
 
 @keyframes brand-loop {
@@ -275,13 +233,125 @@
   }
 }
 
+/* Hero: fundo em camadas (estúdio) e produtos flutuando */
+.hero-contours {
+  background-image: url("/assets/cluis/textura-curvas-escuro.svg");
+  background-size: 1000px auto;
+  opacity: 0.9;
+  -webkit-mask-image: radial-gradient(ellipse 70% 80% at 70% 40%, #000 30%, transparent 80%);
+  mask-image: radial-gradient(ellipse 70% 80% at 70% 40%, #000 30%, transparent 80%);
+}
+
+.hero-beam {
+  background: linear-gradient(
+    180deg,
+    rgba(200, 232, 250, 0.32) 0%,
+    rgba(150, 205, 235, 0.13) 45%,
+    transparent 80%
+  );
+  clip-path: polygon(40% 0%, 60% 0%, 100% 100%, 0% 100%);
+  filter: blur(28px);
+  transform-origin: 50% 0%;
+  animation: hero-beam 9s ease-in-out infinite alternate;
+}
+
+@keyframes hero-beam {
+  from {
+    opacity: 0.65;
+    transform: rotate(8deg);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(3deg);
+  }
+}
+
+.hero-floor-wrap {
+  perspective: 520px;
+  perspective-origin: 70% 0%;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 35%, #000 70%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 35%, #000 70%, transparent 100%);
+}
+
+.hero-floor {
+  transform: rotateX(68deg);
+  transform-origin: 50% 100%;
+  background-image:
+    linear-gradient(rgba(168, 209, 231, 0.24) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(168, 209, 231, 0.24) 1px, transparent 1px);
+  background-size: 64px 64px;
+  animation: hero-floor 14s linear infinite;
+}
+
+@keyframes hero-floor {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 0 64px;
+  }
+}
+
+.hero-grain {
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.hero-float {
+  animation-name: hero-float;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+@keyframes hero-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, -12px, 0) rotate(1.2deg);
+  }
+}
+
+.hero-pedestal-ring {
+  animation: hero-pedestal 3.8s ease-out infinite;
+}
+
+@keyframes hero-pedestal {
+  0% {
+    transform: scale(0.7);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.45);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-pedestal-ring,
+  .hero-float,
+  .hero-beam,
+  .hero-floor {
+    animation: none !important;
+  }
+}
+
 @media (max-width: 1024px) {
   .brand-carousel {
-    --brand-slot: 236px;
-    --brand-gap: 68px;
-    --marquee-duration: 58s;
-    padding-block: 18px;
+    --brand-slot: 190px;
+    --brand-gap: 56px;
+    --marquee-duration: 44s;
   }
+
+  .brand-carousel-inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding: 0;
+  }
+
 
   .brand-carousel .brand-marquee-item {
     height: 86px;
@@ -294,10 +364,9 @@
 
 @media (max-width: 768px) {
   .brand-carousel {
-    --brand-slot: 214px;
-    --brand-gap: 54px;
-    --marquee-duration: 52s;
-    padding-block: 16px;
+    --brand-slot: 180px;
+    --brand-gap: 48px;
+    --marquee-duration: 40s;
   }
 
   .brand-carousel .brand-marquee-item {
@@ -311,10 +380,9 @@
 
 @media (max-width: 480px) {
   .brand-carousel {
-    --brand-slot: 188px;
+    --brand-slot: 160px;
     --brand-gap: 40px;
-    --marquee-duration: 46s;
-    padding-block: 14px;
+    --marquee-duration: 36s;
   }
 
   .brand-carousel .brand-marquee-item {
@@ -452,11 +520,11 @@
    Unified Elevated Interactive Block Surface (Distinct Separation + Hover Depth)
    ============================================================================ */
 .cluis-block {
-  border: 1px solid rgba(13, 37, 52, 0.13);
+  border: 1px solid #C9D8E3;
   background-color: #FFFFFF;
   box-shadow:
-    0 12px 30px -6px rgba(11, 34, 49, 0.11),
-    0 2px 6px rgba(11, 34, 49, 0.05);
+    0 18px 40px -16px rgba(11, 34, 49, 0.28),
+    0 2px 6px rgba(11, 34, 49, 0.06);
   transition:
     transform 220ms var(--t-ease-expo),
     box-shadow 220ms var(--t-ease-expo),

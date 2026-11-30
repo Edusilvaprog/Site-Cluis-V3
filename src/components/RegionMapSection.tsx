@@ -92,7 +92,7 @@ export function RegionMapSection() {
         <div className="flex flex-wrap items-end justify-between gap-4 lg:flex-nowrap lg:gap-5">
           <BlurReveal className="min-w-0 flex-1">
             <p className="text-xs font-semibold tracking-[0.06em] uppercase text-[#8FC5E3]">
-              Base principal de atuação
+              Área de atuação
             </p>
             <h2 className="mt-1.5 font-display text-2xl font-bold tracking-[-0.025em] text-white sm:text-3xl lg:text-[34px]">
               Visitas presenciais na Baixada Santista e no Vale do Ribeira.
@@ -257,7 +257,7 @@ export function RegionMapSection() {
                       : 'text-[#B8D9EA] hover:text-white'
                   }`}
                 >
-                  Mapa Regional
+                  Municípios
                 </button>
                 <button
                   type="button"
@@ -269,7 +269,7 @@ export function RegionMapSection() {
                       : 'text-[#B8D9EA] hover:text-white'
                   }`}
                 >
-                  Mapa de ruas
+                  Localização
                 </button>
               </div>
 

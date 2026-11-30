@@ -31,6 +31,10 @@ const FOOTER_NAV_LINKS = [
   { href: '#faq', label: 'Dúvidas frequentes' },
 ];
 
+/** Mesmo botão para os três canais: contorno escuro, preenche ao passar o mouse. */
+const CONTACT_BUTTON_CLASS =
+  'inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full border-2 border-[#0D2534] bg-white px-5 py-2 text-sm font-bold text-[#0D2534] whitespace-nowrap transition-colors duration-150 hover:bg-[#0D2534] hover:text-white focus-visible:bg-[#0D2534] focus-visible:text-white';
+
 export function FaqAndContactSection() {
   const [openFaqId, setOpenFaqId] = useState<string>(FAQS[0].id);
 
@@ -155,12 +159,12 @@ export function FaqAndContactSection() {
                 Atendimento comercial
               </p>
               <h2 className="mt-1.5 font-display text-2xl font-bold tracking-[-0.03em] text-[#0D2534] sm:text-3xl lg:text-[34px]">
-                Fale direto com a Cluis Representações.
+                Entre em contato conosco.
               </h2>
             </BlurReveal>
 
-            <p className="inline-flex items-center gap-1.5 text-xs font-medium text-[#4A6170]">
-              <ClockHoursSvg className="h-3.5 w-3.5 shrink-0 text-[#285E7B]" />
+            <p className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#0D2534]">
+              <ClockHoursSvg className="h-4 w-4 shrink-0 text-[#0D2534]" />
               <span>{COMPANY_CONTACT.serviceHours}</span>
             </p>
           </div>
@@ -189,10 +193,10 @@ export function FaqAndContactSection() {
                   </span>
                   <div className="min-w-0">
                     <h3 className="font-display text-base font-bold text-[#0D2534]">
-                      WhatsApp Comercial
+                      WhatsApp
                     </h3>
-                    <p className="mt-0.5 font-mono text-sm font-semibold text-[#285E7B] tabular-nums">
-                      {PRIMARY_CONTACT.phoneDisplay}
+                    <p className="mt-0.5 break-words text-sm font-medium text-[#33495A] tabular-nums">
+                      Carlos, {PRIMARY_CONTACT.phoneDisplay}
                     </p>
                   </div>
                 </div>
@@ -204,10 +208,10 @@ export function FaqAndContactSection() {
                     rel="noopener noreferrer"
                     whileTap={{ scale: 0.97 }}
                     transition={TACTILE_SPRING}
-                    className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-full bg-[#0D2534] px-4 py-2 text-xs font-bold text-white whitespace-nowrap shadow-[0_8px_18px_rgba(13,37,52,0.18)] transition-colors hover:bg-[#285E7B]"
+                    className={CONTACT_BUTTON_CLASS}
                   >
-                    <WhatsAppBubbleSvg className="h-3.5 w-3.5 shrink-0 text-[#A8D1E7]" />
-                    <span>Conversar no WhatsApp</span>
+                    <WhatsAppBubbleSvg className="h-4 w-4 shrink-0" />
+                    <span>Chamar no WhatsApp</span>
                   </motion.a>
                 </div>
               </SpotlightSurface>
@@ -232,9 +236,9 @@ export function FaqAndContactSection() {
                   </span>
                   <div className="min-w-0 flex-1">
                     <h3 className="font-display text-base font-bold text-[#0D2534]">
-                      E-mail comercial
+                      E-mail
                     </h3>
-                    <p className="mt-0.5 break-words [overflow-wrap:anywhere] text-xs font-medium text-[#425663]">
+                    <p className="mt-0.5 break-words [overflow-wrap:anywhere] text-sm font-medium text-[#33495A]">
                       {COMPANY_CONTACT.email}
                     </p>
                   </div>
@@ -245,9 +249,9 @@ export function FaqAndContactSection() {
                     href={`mailto:${COMPANY_CONTACT.email}`}
                     whileTap={{ scale: 0.97 }}
                     transition={TACTILE_SPRING}
-                    className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-full border border-[#C6D5E0] bg-[#F4F8FB] px-4 py-2 text-xs font-bold text-[#0D2534] whitespace-nowrap transition-colors hover:border-[#0D2534] hover:bg-[#0D2534] hover:text-white"
+                    className={CONTACT_BUTTON_CLASS}
                   >
-                    <MailEnvelopeSvg className="h-3.5 w-3.5 shrink-0" />
+                    <MailEnvelopeSvg className="h-4 w-4 shrink-0" />
                     <span>Enviar e-mail</span>
                   </motion.a>
                 </div>
@@ -275,7 +279,7 @@ export function FaqAndContactSection() {
                     <h3 className="font-display text-base font-bold text-[#0D2534]">
                       Instagram
                     </h3>
-                    <p className="mt-0.5 text-sm font-semibold text-[#285E7B]">
+                    <p className="mt-0.5 break-words text-sm font-medium text-[#33495A]">
                       {COMPANY_CONTACT.instagramHandle}
                     </p>
                   </div>
@@ -288,10 +292,10 @@ export function FaqAndContactSection() {
                     rel="noopener noreferrer"
                     whileTap={{ scale: 0.97 }}
                     transition={TACTILE_SPRING}
-                    className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-full border border-[#C6D5E0] bg-[#F4F8FB] px-4 py-2 text-xs font-bold text-[#0D2534] whitespace-nowrap transition-colors hover:border-[#0D2534] hover:bg-[#0D2534] hover:text-white"
+                    className={CONTACT_BUTTON_CLASS}
                   >
-                    <InstagramMarkSvg className="h-3.5 w-3.5 shrink-0" />
-                    <span>Acompanhar perfil</span>
+                    <InstagramMarkSvg className="h-4 w-4 shrink-0" />
+                    <span>Abrir Instagram</span>
                   </motion.a>
                 </div>
               </SpotlightSurface>
@@ -310,19 +314,18 @@ export function FaqAndContactSection() {
                 Cluis Representações
               </h3>
               <p className="mt-2.5 max-w-md text-sm leading-relaxed text-[#BED4E1]">
-                Representação comercial oficial da Roma Pincéis, Soprano e Carbografite
-                para empresas com CNPJ ativo. Base em Praia Grande, com visitas na
-                Baixada Santista e no Vale do Ribeira.
+                Representante da Roma Pincéis, Soprano, Carbografite e Pabovi em
+                Praia Grande, com visitas na Baixada Santista e no Vale do Ribeira.
               </p>
 
-              <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-[#9EC1D5]">
+              <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[13px] text-[#B6D0DF]">
                 <p className="flex min-w-0 items-center gap-2">
                   <MapPinRouteSvg className="h-3.5 w-3.5 shrink-0 text-[#8FC5E3]" />
-                  <span>Visitas na Baixada Santista e no Vale do Ribeira. Orçamentos para todo o Brasil</span>
+                  <span>{COMPANY_CONTACT.baseCity}</span>
                 </p>
                 <p className="flex min-w-0 items-center gap-2">
                   <ClockHoursSvg className="h-3.5 w-3.5 shrink-0 text-[#8FC5E3]" />
-                  <span>Atendimento comercial: {COMPANY_CONTACT.serviceHours}</span>
+                  <span>{COMPANY_CONTACT.serviceHours}</span>
                 </p>
               </div>
             </div>
@@ -349,7 +352,7 @@ export function FaqAndContactSection() {
             {/* Column 3: Direct Channels — Dynamic Flex-Wrap + Safe Email Wrapping (Zero Overflow) */}
             <div className="min-w-0 border-t border-white/10 pt-6 md:col-span-4 md:border-t-0 md:pt-0">
               <h3 className="font-display text-sm font-semibold tracking-tight text-white">
-                Canais diretos
+                Contato
               </h3>
               <ul
                 data-testid="footer-direct-channels"
@@ -366,7 +369,7 @@ export function FaqAndContactSection() {
                     <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/[0.08] text-[#A8D1E7] ring-1 ring-white/10 transition-colors group-hover:bg-[#285E7B] group-hover:text-white">
                       <WhatsAppBubbleSvg className="h-4 w-4" />
                     </span>
-                    <span className="font-mono text-sm font-semibold text-white tabular-nums">
+                    <span className="text-sm text-[#D7E8F2] tabular-nums group-hover:text-white">
                       {PRIMARY_CONTACT.phoneDisplay}
                     </span>
                   </a>
@@ -405,8 +408,7 @@ export function FaqAndContactSection() {
 
           <div className="mt-9 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-white/12 pt-5 text-xs text-[#9EB9C8]">
             <p className="min-w-0">
-              © 2026 Cluis Representações · Representação oficial Roma Pincéis, Soprano e
-              Carbografite.
+              © 2026 Cluis Representações
             </p>
             <a
               href="#inicio"

@@ -48,7 +48,7 @@ export default function App() {
 
   const handleResetDraft = () => {
     setQuoteDraft(DEFAULT_QUOTE_DRAFT);
-    toast('Proposta de cotação limpa.');
+    toast('Pedido limpo.');
   };
 
   const handleExploreBrandInCarousel = (brandId: BrandId) => {

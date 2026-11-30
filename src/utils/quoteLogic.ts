@@ -292,7 +292,7 @@ export function getQuoteProgress(draft: B2BQuoteDraft): QuoteProgressSummary {
     ? 'Orçamento pronto para envio'
     : missingLabels.length === 1
       ? `Falta apenas: ${missingLabels[0]}`
-      : `Preenchimento da cotação (${completedCount}/${totalCount})`;
+      : `${completedCount} de ${totalCount} etapas preenchidas`;
 
   return {
     percent,

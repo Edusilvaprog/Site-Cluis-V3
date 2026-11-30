@@ -1,4 +1,4 @@
-export type BrandId = 'roma' | 'soprano' | 'carbografite';
+export type BrandId = 'roma' | 'soprano' | 'carbografite' | 'pabovi';
 export type RegionId = 'baixada' | 'vale';
 
 export interface BrandCatalogLink {
@@ -59,9 +59,11 @@ export const MEDIA_ASSETS = {
   logoRoma: '/assets/cluis/roma-logo-oficial.svg',
   logoSoprano: '/assets/cluis/soprano.webp',
   logoCarbografite: '/assets/cluis/carbografite.webp',
+  logoPabovi: '/assets/cluis/pabovi.webp',
   factoryRoma: '/assets/cluis/fabrica-roma-rs-v2.webp',
   factorySoprano: '/assets/cluis/fabrica-soprano.webp',
   factoryCarbografite: '/assets/cluis/fabrica-carbografite.webp',
+  factoryPabovi: '/assets/cluis/fabrica-pabovi.webp',
 } as const;
 
 export const COMPANY_CONTACT = {
@@ -142,6 +144,13 @@ export const PDF_CATALOGS: BrandCatalogLink[] = [
     shortLabel: 'Solda e Acessórios',
     url: 'https://drive.google.com/file/d/1-ZaC3yfukK0HozBC-4JgTymIAWlZpmfQ/view?usp=sharing',
   },
+  {
+    id: 'pdf-pabovi-geral',
+    brandId: 'pabovi',
+    label: 'Catálogo Geral Pabovi',
+    shortLabel: 'Catálogo Geral (PDF)',
+    url: 'https://drive.google.com/file/d/1RETt2V6UQe8AXWqOw0tEjaWvh-0XUMbb/view?usp=sharing',
+  },
 ];
 
 export const BRANDS: BrandInfo[] = [
@@ -189,6 +198,21 @@ export const BRANDS: BrandInfo[] = [
     logo: MEDIA_ASSETS.logoCarbografite,
     factoryImage: MEDIA_ASSETS.factoryCarbografite,
     factoryImageAlt: 'Complexo fabril da Carbografite em Petrópolis, RJ.',
+  },
+  {
+    id: 'pabovi',
+    name: 'Pabovi',
+    shortName: 'Pabovi',
+    origin: 'Garibaldi, RS',
+    since: '1986',
+    specialty: 'Mangueiras, eletrodutos e conexões',
+    description:
+      'A Pabovi começou em 1986 em Garibaldi (RS), com uma extrusora no porão de casa fazendo mangueiras de polietileno. Hoje fabrica mais de 1.300 itens, tem sistema de gestão certificado pela ISO 9001 e uma unidade em Monte Mor (SP). Para a loja, são mangueiras de jardim, trançadas e cristal, eletrodutos corrugados, mangueiras técnicas e conexões.',
+    highlight: 'Mais de 1.300 itens e ISO 9001, com unidade também em São Paulo',
+    officialSite: 'https://www.pabovi.com.br',
+    logo: MEDIA_ASSETS.logoPabovi,
+    factoryImage: MEDIA_ASSETS.factoryPabovi,
+    factoryImageAlt: 'Sede da Pabovi em Garibaldi, RS, vista do alto.',
   },
 ];
 
@@ -336,6 +360,71 @@ export const PRODUCT_LINES: ProductLine[] = [
     catalogUrl: 'https://drive.google.com/file/d/1V67C6mTLzX6a3f7wD5pqeMWJm_3ys5ji/view?usp=sharing',
     catalogLabel: 'Catálogo Ferramentas (PDF)',
   },
+  {
+    id: 'pabovi-jardim',
+    brandId: 'pabovi',
+    name: 'Mangueiras de Jardim',
+    exampleLabel: 'Mangueira Jardim Ouro Antitorção',
+    description:
+      'Mangueiras de jardim trançadas e antitorção, kits com esguicho e engate, suportes e mangueiras para chuveiro e máquina de lavar.',
+    highlights: ['Linha Ouro antitorção e Giro trançada', 'Conjuntos prontos com esguicho e engates', 'Suportes, esguichos e engates rápidos'],
+    thumbnail: '/assets/cluis/linhas/pabovi-jardim-rolos-v4-mini.webp',
+    image: '/assets/cluis/linhas/pabovi-jardim-rolos-v4.webp',
+    catalogUrl: 'https://drive.google.com/file/d/1RETt2V6UQe8AXWqOw0tEjaWvh-0XUMbb/view?usp=sharing',
+    catalogLabel: 'Catálogo Pabovi (PDF)',
+  },
+  {
+    id: 'pabovi-uso-geral',
+    brandId: 'pabovi',
+    name: 'Mangueiras Cristal e Trançadas',
+    exampleLabel: 'Mangueira de PVC cristal',
+    description:
+      'Mangueiras de PVC cristal, trançadas e atóxicas, mangueira trançada amarela multiuso e conexões de PEBD.',
+    highlights: ['Cristal comum e atóxica', 'Trançadas com malha de poliéster', 'Conexões de PEBD azuis e pretas'],
+    thumbnail: '/assets/cluis/linhas/pabovi-uso-geral-rolos-v4-mini.webp',
+    image: '/assets/cluis/linhas/pabovi-uso-geral-rolos-v4.webp',
+    catalogUrl: 'https://drive.google.com/file/d/1RETt2V6UQe8AXWqOw0tEjaWvh-0XUMbb/view?usp=sharing',
+    catalogLabel: 'Catálogo Pabovi (PDF)',
+  },
+  {
+    id: 'pabovi-construcao',
+    brandId: 'pabovi',
+    name: 'Eletrodutos e Tubos',
+    exampleLabel: 'Eletroduto corrugado flexível',
+    description:
+      'Eletrodutos corrugados leves e reforçados, luvas de emenda, tubos PEAD para água, conexões em PP e mangueira de nível.',
+    highlights: ['Eletroduto leve e reforçado para piso', 'Tubos PEAD e conexões em PP', 'Mangueira de nível profissional'],
+    thumbnail: '/assets/cluis/linhas/pabovi-construcao-originais-v3-mini.webp',
+    image: '/assets/cluis/linhas/pabovi-construcao-originais-v3.webp',
+    catalogUrl: 'https://drive.google.com/file/d/1RETt2V6UQe8AXWqOw0tEjaWvh-0XUMbb/view?usp=sharing',
+    catalogLabel: 'Catálogo Pabovi (PDF)',
+  },
+  {
+    id: 'pabovi-industrial',
+    brandId: 'pabovi',
+    name: 'Mangueiras Industriais',
+    exampleLabel: 'Mangueira trançada dupla para solda',
+    description:
+      'Mangueira dupla para solda, ar comprimido e água 300 PSI, sucção, vácuo, TPU pneumática, engates rápidos e abraçadeiras.',
+    highlights: ['Solda dupla, ar e água 300 PSI', 'Sucção, vácuo e TPU pneumática', 'Engates rápidos e abraçadeiras inox'],
+    thumbnail: '/assets/cluis/linhas/pabovi-industrial-rolos-v4-mini.webp',
+    image: '/assets/cluis/linhas/pabovi-industrial-rolos-v4.webp',
+    catalogUrl: 'https://drive.google.com/file/d/1RETt2V6UQe8AXWqOw0tEjaWvh-0XUMbb/view?usp=sharing',
+    catalogLabel: 'Catálogo Pabovi (PDF)',
+  },
+  {
+    id: 'pabovi-agro',
+    brandId: 'pabovi',
+    name: 'Mangueiras Agrícolas',
+    exampleLabel: 'Mangueira trançada para pulverização',
+    description:
+      'Mangueiras para pulverização e irrigação, sucção super leve, linhas para ordenhadeira e aviário e conexões de PEBD.',
+    highlights: ['Pulverização e irrigação em PEBD', 'Sucção super leve com proteção UV', 'Linha para ordenhadeira e aviário'],
+    thumbnail: '/assets/cluis/linhas/pabovi-agro-rolos-v4-mini.webp',
+    image: '/assets/cluis/linhas/pabovi-agro-rolos-v4.webp',
+    catalogUrl: 'https://drive.google.com/file/d/1RETt2V6UQe8AXWqOw0tEjaWvh-0XUMbb/view?usp=sharing',
+    catalogLabel: 'Catálogo Pabovi (PDF)',
+  },
 ];
 
 export const FAQS: FaqItem[] = [
@@ -343,19 +432,19 @@ export const FAQS: FaqItem[] = [
     id: 'quem-pode-comprar',
     question: 'Quem pode pedir orçamento e comprar com a Cluis?',
     answer:
-      'Somente empresas com CNPJ ativo, como depósitos de material de construção, casas de tintas, ferragens, elétricas e serralherias. Visitamos lojas na Baixada Santista e no Vale do Ribeira, e empresas de outras cidades podem pedir orçamento pelo site ou pelo WhatsApp.',
+      'Somente empresas com CNPJ ativo, como depósitos de material de construção, casas de tintas, ferragens, elétricas, serralherias e lojas agropecuárias. Visitamos lojas na Baixada Santista e no Vale do Ribeira, e empresas de outras cidades podem pedir orçamento pelo site ou pelo WhatsApp.',
   },
   {
     id: 'faturamento',
     question: 'Quem emite a nota fiscal e o boleto do pedido?',
     answer:
-      'A nota fiscal e os boletos saem direto da fábrica escolhida (Roma Pincéis, Soprano ou Carbografite), no CNPJ da sua empresa e sem intermediário. A Cluis acompanha o pedido do orçamento até a entrega.',
+      'A nota fiscal e os boletos saem direto da fábrica (Roma Pincéis, Soprano, Carbografite ou Pabovi), no CNPJ da sua empresa e sem intermediário. A Cluis acompanha o pedido do orçamento até a entrega.',
   },
   {
     id: 'pedido-minimo',
     question: 'Cada fábrica tem pedido mínimo diferente?',
     answer:
-      'Sim. Roma Pincéis, Soprano e Carbografite têm regras próprias de pedido mínimo e prazo. Ao enviar sua lista, montamos a cotação já ajustada para cada fábrica.',
+      'Sim. Cada fábrica tem regras próprias de pedido mínimo e prazo de entrega. Quando o pedido chega, separamos a cotação por fábrica, já dentro dessas regras.',
   },
   {
     id: 'visita-presencial',

@@ -11,20 +11,12 @@ import {
 import { BlurReveal, SectionReveal, SpotlightSurface } from './FluidMotion';
 import { FLUID_EASE, FLUID_SPRING, TACTILE_SPRING } from './MotionPrimitives';
 import { SafeImage } from './SafeImage';
+import { BrandLogo } from './BrandLogo';
 
 interface BrandsSectionProps {
   onExploreBrandInCarousel: (brandId: BrandId) => void;
 }
 
-/**
- * Calibrated logo heights for roma-pinceis-clean (4.25:1), soprano (7.04:1),
- * and carbografite (6.02:1) so all 3 brand marks share identical optical weight.
- */
-const LOGO_OPTICAL_CLASS: Record<BrandId, string> = {
-  roma: 'h-[24px] max-w-[132px] sm:h-[32px] sm:max-w-[148px] lg:h-[34px] lg:max-w-[156px]',
-  soprano: 'h-[18px] max-w-[144px] sm:h-[22px] sm:max-w-[164px] lg:h-[24px] lg:max-w-[180px]',
-  carbografite: 'h-[20px] max-w-[146px] sm:h-[26px] sm:max-w-[168px] lg:h-[28px] lg:max-w-[184px]',
-};
 
 export function BrandsSection({ onExploreBrandInCarousel }: BrandsSectionProps) {
   const [openCatalogBrand, setOpenCatalogBrand] = useState<BrandId | null>(null);
@@ -56,14 +48,14 @@ export function BrandsSection({ onExploreBrandInCarousel }: BrandsSectionProps) 
       <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-10">
         <BlurReveal>
           <p className="font-mono text-xs font-semibold tracking-[0.08em] uppercase text-[#285E7B]">
-            Representação oficial
+            Fábricas e catálogos
           </p>
           <h2 className="mt-1.5 font-display text-2xl font-bold tracking-[-0.03em] text-[#0D2534] sm:text-3xl lg:text-[34px]">
             As fábricas que levamos para a sua loja.
           </h2>
           <p className="mt-2 max-w-[60ch] text-sm leading-relaxed text-[#425663] sm:text-[15.5px]">
-            Consulte os catálogos atualizados de cada indústria e monte seu pedido
-            com faturamento direto no CNPJ.
+            Veja a história e os catálogos de cada fábrica. Todo pedido é faturado
+            direto no CNPJ da sua loja.
           </p>
         </BlurReveal>
 
@@ -119,12 +111,7 @@ export function BrandsSection({ onExploreBrandInCarousel }: BrandsSectionProps) 
                             data-testid={`factory-logo-stage-${brand.id}`}
                             className="flex min-h-[38px] min-w-0 max-w-full shrink-0 items-center sm:min-h-[44px]"
                           >
-                            <img
-                              src={brand.logo}
-                              alt={brand.name}
-                              data-testid={`factory-logo-${brand.id}`}
-                              className={`w-auto object-contain ${LOGO_OPTICAL_CLASS[brand.id]}`}
-                            />
+                            <BrandLogo brand={brand} size="lg" />
                           </div>
                           <span className="max-w-full text-xs font-semibold leading-snug text-[#285E7B]">
                             {brand.specialty}

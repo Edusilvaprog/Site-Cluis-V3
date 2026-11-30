@@ -62,6 +62,7 @@ import {
 } from './FluidMotion';
 import { FLUID_SPRING, TACTILE_SPRING } from './MotionPrimitives';
 import { QuoteReportModal } from './QuoteReportModal';
+import { BrandLogo } from './BrandLogo';
 
 interface QuoteSectionProps {
   draft: B2BQuoteDraft;
@@ -73,18 +74,6 @@ const BAIXADA_CITY_NAMES = BAIXADA_POLYGONS.map((c) => c.name);
 const VALE_CITY_NAMES = VALE_POLYGONS.map((c) => c.name);
 const ALL_REGIONAL_CITIES = [...BAIXADA_CITY_NAMES, ...VALE_CITY_NAMES];
 
-const QUOTE_LOGO_SIZE: Record<BrandId, string> = {
-  roma: 'h-[18px] max-w-full sm:h-[22px] sm:max-w-[126px]',
-  soprano: 'h-[13px] max-w-full sm:h-[16px] sm:max-w-[132px]',
-  carbografite: 'h-[15px] max-w-full sm:h-[19px] sm:max-w-[136px]',
-};
-
-const SUMMARY_LOGO_SIZE: Record<BrandId, string> = {
-  roma: 'h-[18px] max-w-full sm:max-w-[88px]',
-  soprano: 'h-[13px] max-w-full sm:max-w-[100px]',
-  carbografite: 'h-[15px] max-w-full sm:max-w-[100px]',
-};
-
 const QUICK_LINE_DEFAULT_IDS = [
   'roma-rolos',
   'roma-trinchas',
@@ -92,6 +81,8 @@ const QUICK_LINE_DEFAULT_IDS = [
   'soprano-eletricos',
   'carbografite-epis',
   'carbografite-ferramentas',
+  'pabovi-jardim',
+  'pabovi-construcao',
 ];
 
 interface LookupFeedback {
@@ -424,13 +415,9 @@ export function QuoteSection({
         setLastDispatchedWhatsAppUrl(result.whatsappUrl);
       }
       if (result.deliveryMode === 'native-file-share') {
-        toast.success('Arquivo PDF compartilhado pelo menu nativo do celular.');
+        toast.success('PDF compartilhado.');
       } else if (result.deliveryMode === 'download-and-whatsapp') {
-        toast.success(
-          result.pdfUrl
-            ? 'Proposta em PDF baixada automaticamente e WhatsApp aberto com o link.'
-            : 'Proposta em PDF baixada automaticamente e WhatsApp aberto com o resumo.',
-        );
+        toast.success('PDF baixado e WhatsApp aberto com o pedido.');
       }
     } catch {
       toast.error(
@@ -464,14 +451,15 @@ export function QuoteSection({
         <BlurReveal>
           <div>
             <p className="font-mono text-xs font-semibold tracking-[0.08em] uppercase text-[#285E7B]">
-              Proposta comercial B2B
+              Orçamento
             </p>
             <h2 className="mt-1.5 font-display text-2xl font-bold tracking-[-0.03em] text-[#0D2534] sm:text-3xl lg:text-[34px]">
-              Solicite sua cotação direto com as fábricas.
+              Peça seu orçamento.
             </h2>
             <p className="mt-2 max-w-[60ch] text-sm leading-relaxed text-[#425663] sm:text-[15.5px]">
-              Escolha as fábricas, selecione os produtos e gere sua proposta
-              executiva em PDF ou envie direto pelo WhatsApp.
+              Marque as fábricas e os produtos que procura, preencha os dados da
+              empresa e envie pelo WhatsApp. Respondemos com preço e condições de
+              cada fábrica.
             </p>
           </div>
         </BlurReveal>
@@ -569,7 +557,7 @@ export function QuoteSection({
                 role="group"
                 aria-label="Seleção de fábricas para orçamento"
                 data-testid="quote-factory-checklist"
-                className="mt-3.5 flex flex-wrap gap-3 sm:gap-4 md:grid md:grid-cols-2 lg:grid-cols-3 lg:gap-5"
+                className="mt-3.5 flex flex-wrap gap-3 sm:gap-4 md:grid md:grid-cols-2 xl:grid-cols-4 lg:gap-5"
               >
                 {BRANDS.map((brand, idx) => {
                   const active = draft.selectedBrands.includes(brand.id);
@@ -605,13 +593,12 @@ export function QuoteSection({
                           {active && <CheckDrawSvg className="h-3 w-3" />}
                         </span>
 
-                        <div className="flex h-7 w-full min-w-0 items-center justify-center px-1 sm:h-9 sm:px-2">
-                          <img
-                            src={brand.logo}
-                            alt={brand.name}
-                            className={`${QUOTE_LOGO_SIZE[brand.id]} w-auto object-contain transition-transform duration-150 ${
-                              active ? 'scale-[1.03]' : 'opacity-85 group-hover:opacity-100'
-                            }`}
+                        <div className="flex h-9 w-full min-w-0 items-center justify-center">
+                          <BrandLogo
+                            brand={brand}
+                            size="sm"
+                            decorative
+                            className={active ? '' : 'opacity-85 group-hover:opacity-100'}
                           />
                         </div>
 
@@ -724,7 +711,7 @@ export function QuoteSection({
             {/* Step 3: Open Contact & Optional CNPJ Identification (Nationwide Support) */}
             <div className="border-t border-[#E4EDF3] pt-5">
               <h3 className="font-display text-sm font-bold text-[#0D2534] sm:text-[15px]">
-                3. Dados de identificação e contato
+                3. Dados da empresa
               </h3>
 
               <div className="mt-3.5 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
@@ -994,11 +981,8 @@ export function QuoteSection({
             <div className="relative z-10 shrink-0 border-b border-white/10 bg-[#081A26] px-5 py-4 sm:px-7 sm:py-5">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="font-mono text-[10.5px] font-semibold tracking-[0.1em] uppercase text-[#9ECBE2]">
-                    Proposta executiva
-                  </p>
-                  <h3 className="mt-1 font-display text-lg font-bold tracking-tight text-white sm:text-xl">
-                    Proposta pronta para envio
+                  <h3 className="font-display text-lg font-bold tracking-tight text-white sm:text-xl">
+                    Resumo do pedido
                   </h3>
                 </div>
                 {hasAnyFilledField && (
@@ -1063,60 +1047,45 @@ export function QuoteSection({
               {/* 1. Standardized Selected Brands Grid (Pure White Logo Plates) */}
               <div>
                 <div className="flex items-baseline justify-between gap-2">
-                  <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.09em] text-[#9ECBE2]">
-                    Fábricas selecionadas
-                  </span>
-                  <span className="font-mono text-[11px] text-[#8FB4C9] tabular-nums">
-                    {selectedBrandObjects.length > 0
-                      ? `${selectedBrandObjects.length} ${selectedBrandObjects.length === 1 ? 'indústria' : 'indústrias'}`
-                      : 'Aguardando seleção'}
+                  <span className="text-[12px] font-semibold text-[#9ECBE2]">
+                    Fábricas
                   </span>
                 </div>
 
                 {selectedBrandObjects.length > 0 ? (
                   <div
                     data-testid="quote-summary-brand-logos"
-                    className={`mt-2.5 flex flex-wrap gap-2.5 sm:grid ${
-                      getBrandGridColumnCount(selectedBrandObjects.length) === 1
-                        ? 'sm:grid-cols-1'
-                        : getBrandGridColumnCount(
-                              selectedBrandObjects.length,
-                            ) === 2
-                          ? 'sm:grid-cols-2'
-                          : 'sm:grid-cols-3'
-                    }`}
+                    className="mt-2.5 flex flex-wrap gap-2"
                   >
                     {selectedBrandObjects.map((brand) => (
                       <div
                         key={brand.id}
-                        className="flex h-12 min-w-[116px] flex-[1_1_116px] items-center justify-center overflow-hidden rounded-xl bg-white px-3 shadow-[0_4px_14px_rgba(0,0,0,0.16)] sm:min-w-0 sm:flex-none"
+                        title={brand.name}
+                        className="flex h-12 min-w-[calc(50%-4px)] flex-1 items-center justify-center rounded-xl bg-white px-3 shadow-[0_2px_8px_rgba(0,0,0,0.18)]"
                       >
-                        <img
-                          src={brand.logo}
-                          alt={brand.name}
-                          referrerPolicy="no-referrer"
-                          className={`${SUMMARY_LOGO_SIZE[brand.id]} w-auto object-contain`}
-                        />
+                        <BrandLogo brand={brand} size="xs" />
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <div className="mt-2.5 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-3 text-xs text-[#9EB9C8]">
-                    As fábricas escolhidas aparecem padronizadas aqui e no PDF.
-                  </div>
+                  <p className="mt-2 text-xs text-[#9EB9C8]">
+                    Nenhuma fábrica marcada.
+                  </p>
                 )}
               </div>
 
               {/* 2. Clean Numbered Products Scope */}
               <div className="border-t border-white/10 pt-4">
                 <div className="flex items-baseline justify-between gap-2">
-                  <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.09em] text-[#9ECBE2]">
-                    Produtos e linhas
+                  <span className="text-[12px] font-semibold text-[#9ECBE2]">
+                    Produtos
                   </span>
-                  <span className="font-mono text-[11px] text-[#8FB4C9] tabular-nums">
-                    {quoteItems.length}{' '}
-                    {quoteItems.length === 1 ? 'item' : 'itens'}
-                  </span>
+                  {quoteItems.length > 0 && (
+                    <span className="text-[12px] text-[#8FB4C9] tabular-nums">
+                      {quoteItems.length}{' '}
+                      {quoteItems.length === 1 ? 'item' : 'itens'}
+                    </span>
+                  )}
                 </div>
 
                 {quoteItems.length > 0 ? (
@@ -1150,7 +1119,7 @@ export function QuoteSection({
                   </ul>
                 ) : (
                   <p className="mt-2 text-xs text-[#9EB9C8]">
-                    Nenhuma linha específica adicionada até o momento.
+                    Nenhum produto adicionado.
                   </p>
                 )}
 
@@ -1163,8 +1132,8 @@ export function QuoteSection({
 
               {/* 3. Clean Dynamic Flex-Wrap Executive Identification Grid */}
               <div className="border-t border-white/10 pt-4">
-                <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.09em] text-[#9ECBE2]">
-                  Identificação do solicitante
+                <span className="text-[12px] font-semibold text-[#9ECBE2]">
+                  Sua empresa
                 </span>
                 <dl className="mt-2.5 flex flex-wrap gap-x-5 gap-y-3 rounded-xl border border-white/12 bg-white/[0.04] p-3.5 sm:grid sm:grid-cols-2">
                   <div className="min-w-[122px] flex-[1_1_122px] sm:min-w-0">
@@ -1206,7 +1175,7 @@ export function QuoteSection({
                     >
                       {draft.city.trim()
                         ? draft.cep.trim()
-                          ? `${draft.city.trim()} · ${draft.cep.trim()}`
+                          ? `${draft.city.trim()}, CEP ${draft.cep.trim()}`
                           : draft.city.trim()
                         : '—'}
                     </dd>
@@ -1265,8 +1234,8 @@ export function QuoteSection({
                   )}
                   <span>
                     {isDispatchingWhatsApp
-                      ? 'Gerando PDF e enviando...'
-                      : 'Enviar no WhatsApp'}
+                      ? 'Preparando envio…'
+                      : 'Enviar pelo WhatsApp'}
                   </span>
                 </motion.button>
 
@@ -1280,7 +1249,7 @@ export function QuoteSection({
                   className="inline-flex min-h-[44px] min-w-[168px] flex-[1_1_168px] items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/[0.08] px-4 py-2 text-xs font-bold text-white transition-colors duration-150 hover:border-[#8FC5E3] hover:bg-white/[0.14] sm:text-sm lg:w-full lg:flex-none lg:px-5"
                 >
                   <QuoteDocSvg className="h-4 w-4 shrink-0 text-[#8FC5E3]" />
-                  <span>Gerar proposta executiva (PDF)</span>
+                  <span>Ver pedido em PDF</span>
                 </motion.button>
               </div>
 
@@ -1313,13 +1282,10 @@ export function QuoteSection({
                 </div>
               )}
 
-              <div className="flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-center">
+              <p className="flex items-center justify-center gap-2 text-center text-[12px] text-[#B6D0DF]">
                 <IndustryBadgeSvg className="h-4 w-4 shrink-0 text-[#8FC5E3]" />
-                <span className="text-[11.5px] font-medium text-[#C9DFEC]">
-                  Somente empresas com CNPJ ativo. O orçamento segue em PDF
-                  automático
-                </span>
-              </div>
+                <span>Atendimento exclusivo para empresas com CNPJ.</span>
+              </p>
             </div>
           </SpotlightSurface>
         </div>

@@ -139,7 +139,8 @@ test('buildExecutiveProposalFromDraft and WhatsApp message contain zero form rem
     proposal,
     'https://cluis.example/api/quote-pdf/abcdef1234',
   );
-  assert.match(msg, /PROPOSTA EXECUTIVA DE COTAÇÃO/);
+  assert.match(msg, /Pedido de orçamento CLU-/);
+  assert.match(msg, /PDF do pedido: https:\/\/cluis\.example/);
   assert.match(msg, /Constrular Litoral Ltda/);
   assert.match(msg, /Roma Pincéis, Carbografite/);
   assert.doesNotMatch(msg, /não informad|formulário|Google Forms|CNPJ:/i);
@@ -161,7 +162,7 @@ test('buildExecutiveClientGrid omits empty optional CNPJ and avoids form placeho
   );
   assert.equal(
     withoutCnpj.find((item) => item.id === 'location')?.value,
-    'Santos - SP · CEP 11015-000',
+    'Santos - SP, CEP 11015-000',
   );
   assert.equal(
     withoutCnpj.some((item) => item.value.includes('Não informad')),

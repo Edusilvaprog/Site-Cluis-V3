@@ -11,6 +11,7 @@ import { MagnifierSvg } from './CluisIcons';
 import { BlurReveal, SectionReveal } from './FluidMotion';
 import { FLUID_EASE, TACTILE_SPRING } from './MotionPrimitives';
 import { SafeImage } from './SafeImage';
+import { BrandLogo } from './BrandLogo';
 
 interface ProductCarouselSectionProps {
   activeBrand: BrandId;
@@ -18,7 +19,7 @@ interface ProductCarouselSectionProps {
   onInspectLine: (line: ProductLine) => void;
 }
 
-const BRAND_ORDER: BrandId[] = ['roma', 'soprano', 'carbografite'];
+const BRAND_ORDER: BrandId[] = ['roma', 'soprano', 'carbografite', 'pabovi'];
 
 /**
  * Dynamic subtitle tailored to whichever represented factory is currently active.
@@ -29,16 +30,8 @@ const BRAND_SUBTITLES: Record<BrandId, string> = {
     'Soprano — fechaduras com opções em inox para o litoral, elétrica certificada INMETRO e ferragens.',
   carbografite:
     'Carbografite — EPIs com CA vigente, equipamentos de solda e corte e ferramentas profissionais.',
-};
-
-/**
- * Calibrated logo heights for roma-pinceis-clean (4.25:1), soprano (7.04:1),
- * and carbografite (6.02:1) so all 3 marks stay crisp with zero overlap on 360px+ phones.
- */
-const TAB_LOGO_OPTICAL_CLASS: Record<BrandId, string> = {
-  roma: 'h-[16px] max-w-full sm:h-[24px] lg:h-[26px]',
-  soprano: 'h-[12px] max-w-full sm:h-[19px] lg:h-[21px]',
-  carbografite: 'h-[13.5px] max-w-full sm:h-[21px] lg:h-[24px]',
+  pabovi:
+    'Pabovi — mangueiras de jardim, trançadas e cristal, eletrodutos corrugados e conexões.',
 };
 
 const SLIDING_TAB_SPRING = {
@@ -400,7 +393,7 @@ export function ProductCarouselSection({
             role="tablist"
             aria-label="Selecionar marca para ver as linhas de produtos"
             data-testid="product-brand-switcher"
-            className="grid w-full grid-cols-3 items-center gap-1.5 rounded-2xl bg-[#CBDCE9] p-1.5 shadow-[inset_0_1px_4px_rgba(11,34,49,0.09)] lg:w-auto lg:min-w-[500px]"
+            className="grid w-full grid-cols-2 items-center gap-1.5 rounded-2xl bg-[#CBDCE9] p-1.5 shadow-[inset_0_1px_4px_rgba(11,34,49,0.09)] sm:grid-cols-4 lg:w-auto lg:min-w-[640px]"
           >
             {BRANDS.map((brand) => {
               const active = activeBrand === brand.id;
@@ -427,13 +420,9 @@ export function ProductCarouselSection({
                       className="absolute inset-0 rounded-xl bg-white shadow-[0_8px_22px_-4px_rgba(11,34,49,0.16),0_2px_6px_rgba(40,94,123,0.08)] ring-1 ring-[#285E7B]/14"
                     />
                   )}
-                  <motion.img
-                    src={brand.logo}
-                    alt={brand.name}
-                    animate={{ scale: active ? 1.02 : 0.95 }}
-                    transition={TACTILE_SPRING}
-                    className={`relative z-10 w-auto object-contain ${TAB_LOGO_OPTICAL_CLASS[brand.id]}`}
-                  />
+                  <span className="relative z-10 flex items-center justify-center">
+                    <BrandLogo brand={brand} size="sm" decorative />
+                  </span>
                 </button>
               );
             })}

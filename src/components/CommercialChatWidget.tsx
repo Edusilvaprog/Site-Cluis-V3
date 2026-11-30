@@ -35,7 +35,7 @@ import { FLUID_EASE, FLUID_SPRING, TACTILE_SPRING } from './MotionPrimitives';
 const INITIAL_ASSISTANT_MESSAGE: ChatMessageItem = {
   id: 'welcome',
   role: 'model',
-  text: 'Olá! Posso ajudar com dúvidas sobre linhas da Roma Pincéis, Soprano e Carbografite, faturamento direto de fábrica ou cidades atendidas na Baixada Santista e no Vale do Ribeira.',
+  text: 'Olá! Posso ajudar com dúvidas sobre linhas da Roma Pincéis, Soprano, Carbografite e Pabovi, faturamento direto de fábrica ou cidades atendidas na Baixada Santista e no Vale do Ribeira.',
 };
 
 const QUICK_PROMPTS = [

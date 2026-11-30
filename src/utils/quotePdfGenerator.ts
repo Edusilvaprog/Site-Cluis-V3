@@ -20,6 +20,7 @@ const BRAND_LOGO_MAP: Record<BrandId, string> = {
   roma: MEDIA_ASSETS.logoRoma,
   soprano: MEDIA_ASSETS.logoSoprano,
   carbografite: MEDIA_ASSETS.logoCarbografite,
+  pabovi: MEDIA_ASSETS.logoPabovi,
 };
 
 const pngLogoCache = new Map<string, Promise<PdfLoadedImageAsset | null>>();
@@ -199,11 +200,9 @@ function captureBrowserShareEnvironment(): ShareEnvironmentSnapshot {
 }
 
 /**
- * Generates an executive proposal PDF via @react-pdf/renderer containing:
- * - Dark executive header with standardized Cluis Representações logomark
- * - Minimalist grid of strictly ONLY the brands selected by the customer
- * - Executive client details (without form remnants), products table, and notes
- * - Fixed footer with clickable WhatsApp, email, and Instagram commercial contacts
+ * Gera o PDF do pedido de orçamento (@react-pdf/renderer): cabeçalho com o
+ * logo da Cluis, dados da empresa, fábricas marcadas, produtos, observações
+ * e um rodapé com um único contato.
  */
 export async function generateQuotePdf(
   report: ExecutiveProposalData,
@@ -236,7 +235,7 @@ export async function generateQuotePdf(
   }) as unknown as Parameters<typeof pdf>[0];
 
   const blob = await pdf(documentElement).toBlob();
-  const filename = `Proposta-Executiva-Cluis-${report.protocol}.pdf`;
+  const filename = `Pedido-Orcamento-Cluis-${report.protocol}.pdf`;
   return { blob, filename };
 }
 
