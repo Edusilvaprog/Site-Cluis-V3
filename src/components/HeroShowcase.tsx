@@ -84,7 +84,7 @@ const SLOT = {
 
 /** versão menor para telas comuns, original em alta para telas de alta densidade */
 const srcSetFor = (src: string) =>
-  `${src.replace('.webp', '-1400.webp')} 1400w, ${src} 2400w`;
+  `${src.replace('.webp', '-800.webp')} 800w, ${src.replace('.webp', '-1400.webp')} 1400w, ${src} 2400w`;
 
 function slotFor(o: number) {
   const s = SLOT[Math.min(2, Math.abs(o)) as 0 | 1 | 2];
@@ -173,7 +173,7 @@ export function HeroShowcase({ mouseX, mouseY, reduceMotion }: HeroShowcaseProps
                   style={{ animationDuration: '6s' }}
                 >
                   <img
-                    src={product.src.replace('.webp', '-1400.webp')}
+                    src={product.src.replace('.webp', '-800.webp')}
                     srcSet={srcSetFor(product.src)}
                     sizes="(min-width: 768px) 480px, 85vw"
                     alt=""

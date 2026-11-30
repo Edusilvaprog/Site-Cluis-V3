@@ -54,8 +54,6 @@ export interface FaqItem {
 
 export const MEDIA_ASSETS = {
   logoCluis: '/assets/cluis/logo-cluis-20261101.webp',
-  heroDesktop: '/assets/cluis/hero-cluis-composicao.webp',
-  heroMobile: '/assets/cluis/hero-cluis-composicao-mobile.webp',
   logoRoma: '/assets/cluis/roma-logo-oficial.svg',
   logoSoprano: '/assets/cluis/soprano.webp',
   logoCarbografite: '/assets/cluis/carbografite.webp',

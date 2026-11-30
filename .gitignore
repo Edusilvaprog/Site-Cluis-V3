@@ -10,3 +10,7 @@ coverage/
 # Cloudflare
 .wrangler/
 .dev.vars
+
+# Notas e ferramentas locais (fora do repositório)
+docs/
+.claude/
