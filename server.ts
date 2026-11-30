@@ -4,6 +4,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { GoogleGenAI } from '@google/genai';
 import { CLUIS_SYSTEM_INSTRUCTION } from './src/utils/chatSystemPrompt.ts';
+import { FAQ_FALLBACK, matchFaq } from './src/utils/chatFaq.ts';
 import {
   extractMapsGroundingSources,
   sanitizeChatHistory,
@@ -77,7 +78,8 @@ async function startServer() {
   app.use(express.json({ limit: '1mb' }));
 
   app.get('/api/chat/status', (_req, res) => {
-    res.json({ configured: Boolean(process.env.GEMINI_API_KEY?.trim()) });
+    // respostas padrão sempre disponíveis; a IA (Gemini local) é opcional
+    res.json({ configured: true });
   });
 
   app.get('/api/cnpj/:cnpj', async (req, res) => {
@@ -264,12 +266,17 @@ async function startServer() {
       return;
     }
 
+    // 1. resposta padrão (grátis e sem limite)
+    const faq = matchFaq(history[history.length - 1].text);
+    if (faq) {
+      res.json({ reply: faq.answer, whatsapp: Boolean(faq.whatsapp), source: 'faq', mapsSources: [] });
+      return;
+    }
+
+    // 2. sem chave do Gemini no computador: vai direto para o WhatsApp
     const ai = getGeminiClient();
     if (!ai) {
-      res.status(503).json({
-        error:
-          'Assistente comercial indisponível no momento. Verifique a chave de API em Settings > Secrets.',
-      });
+      res.json({ reply: FAQ_FALLBACK.answer, whatsapp: true, source: 'reserva', mapsSources: [] });
       return;
     }
 
@@ -345,10 +352,7 @@ async function startServer() {
         return;
       }
 
-      res.json({
-        reply: replyText,
-        mapsSources,
-      });
+      res.json({ reply: replyText, whatsapp: /whatsapp/i.test(replyText), source: 'ia', mapsSources });
     } catch (error: unknown) {
       console.error('Chat API error:', error);
       const errObj = error as { status?: number; message?: string };

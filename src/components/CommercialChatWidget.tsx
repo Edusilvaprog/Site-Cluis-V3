@@ -12,22 +12,17 @@ import {
   useSpring,
 } from 'framer-motion';
 import {
-  ExternalLink,
-  Loader2,
+  BadgeCheck,
+  ClipboardList,
+  Factory,
   MapPin,
   MessageCircleQuestion,
-  Navigation,
-  PackageCheck,
   RotateCcw,
   Send,
-  ShieldCheck,
   X,
 } from 'lucide-react';
-import { PRIMARY_CONTACT } from '../data/cluisData';
-import {
-  type ChatMessageItem,
-  type MapsSourceLink,
-} from '../utils/chatLogic';
+import { MEDIA_ASSETS, PRIMARY_CONTACT } from '../data/cluisData';
+import { type ChatMessageItem } from '../utils/chatLogic';
 import { buildWhatsAppUrl } from '../utils/quoteLogic';
 import { WhatsAppBubbleSvg } from './CluisIcons';
 import { FLUID_EASE, FLUID_SPRING, TACTILE_SPRING } from './MotionPrimitives';
@@ -35,22 +30,14 @@ import { FLUID_EASE, FLUID_SPRING, TACTILE_SPRING } from './MotionPrimitives';
 const INITIAL_ASSISTANT_MESSAGE: ChatMessageItem = {
   id: 'welcome',
   role: 'model',
-  text: 'Olá! Posso ajudar com dúvidas sobre linhas da Roma Pincéis, Soprano, Carbografite e Pabovi, faturamento direto de fábrica ou cidades atendidas na Baixada Santista e no Vale do Ribeira.',
+  text: 'Olá! Sou o assistente da Cluis. Tiro dúvidas sobre as fábricas, as cidades que atendemos e como pedir orçamento. Escolha uma pergunta abaixo ou escreva a sua.',
 };
 
 const QUICK_PROMPTS = [
-  {
-    text: 'Quais linhas da Soprano resistem à maresia?',
-    icon: ShieldCheck,
-  },
-  {
-    text: 'Qual a distância de Praia Grande até Registro?',
-    icon: Navigation,
-  },
-  {
-    text: 'Como funciona o pedido mínimo nas fábricas?',
-    icon: PackageCheck,
-  },
+  { text: 'Quem pode comprar?', icon: BadgeCheck },
+  { text: 'Quais fábricas vocês representam?', icon: Factory },
+  { text: 'Vocês atendem minha cidade?', icon: MapPin },
+  { text: 'Como peço um orçamento?', icon: ClipboardList },
 ];
 
 const MAGNETIC_SPRING = { stiffness: 360, damping: 24, mass: 0.45 };
@@ -248,28 +235,8 @@ export function CommercialChatWidget() {
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [userLocation, setUserLocation] = useState<{
-    latitude: number;
-    longitude: number;
-  } | null>(null);
-  const [locating, setLocating] = useState(false);
-  // O tira-dúvidas com IA só aparece quando o servidor tem a chave do Gemini.
-  const [aiChatAvailable, setAiChatAvailable] = useState(false);
-
-  useEffect(() => {
-    let active = true;
-    fetch('/api/chat/status')
-      .then((res) => (res.ok ? res.json() : { configured: false }))
-      .then((data: { configured?: boolean }) => {
-        if (active) setAiChatAvailable(Boolean(data.configured));
-      })
-      .catch(() => {
-        if (active) setAiChatAvailable(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
+  // pulso no botão até a primeira abertura
+  const [hasOpened, setHasOpened] = useState(false);
 
   const dockRef = useRef<HTMLDivElement | null>(null);
   const threadRef = useRef<HTMLDivElement | null>(null);
@@ -282,6 +249,7 @@ export function CommercialChatWidget() {
 
   useEffect(() => {
     if (!chatOpen) return;
+    setHasOpened(true);
     const handleOutside = (e: MouseEvent) => {
       if (dockRef.current && !dockRef.current.contains(e.target as Node)) {
         setChatOpen(false);
@@ -302,42 +270,18 @@ export function CommercialChatWidget() {
     if (!chatOpen) return;
     const el = threadRef.current;
     if (el) {
-      el.scrollTop = messages.length <= 1 ? 0 : el.scrollHeight;
+      el.scrollTo({
+        top: messages.length <= 1 ? 0 : el.scrollHeight,
+        behavior: 'smooth',
+      });
     }
   }, [messages, sending, chatOpen]);
 
   useEffect(() => {
     if (chatOpen) {
-      window.setTimeout(() => inputRef.current?.focus(), 140);
+      window.setTimeout(() => inputRef.current?.focus(), 160);
     }
   }, [chatOpen]);
-
-  const requestLocation = () => {
-    if (!('geolocation' in navigator)) {
-      setErrorMsg('Geolocalização não disponível neste navegador.');
-      return;
-    }
-    if (userLocation) {
-      setUserLocation(null);
-      return;
-    }
-    setLocating(true);
-    setErrorMsg(null);
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        setUserLocation({
-          latitude: pos.coords.latitude,
-          longitude: pos.coords.longitude,
-        });
-        setLocating(false);
-      },
-      () => {
-        setErrorMsg('Não foi possível obter sua localização atual.');
-        setLocating(false);
-      },
-      { enableHighAccuracy: false, timeout: 8000 },
-    );
-  };
 
   const sendMessage = async (rawText: string) => {
     const trimmed = rawText.trim();
@@ -363,32 +307,34 @@ export function CommercialChatWidget() {
       const response = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          messages: apiMessages,
-          ...(userLocation ? { userLocation } : {}),
-        }),
+        body: JSON.stringify({ messages: apiMessages }),
       });
 
       const data = (await response.json()) as {
         reply?: string;
-        mapsSources?: MapsSourceLink[];
+        whatsapp?: boolean;
         error?: string;
       };
 
       if (!response.ok || !data.reply) {
         throw new Error(
           data.error ||
-            'Não foi possível completar sua consulta agora. Tente novamente.',
+            'Não foi possível responder agora. Tente de novo ou fale no WhatsApp.',
         );
       }
 
-      const modelMsg: ChatMessageItem = {
-        id: `model-${Date.now()}`,
-        role: 'model',
-        text: data.reply,
-        mapsSources: Array.isArray(data.mapsSources) ? data.mapsSources : [],
-      };
-      setMessages((prev) => [...prev, modelMsg]);
+      // pequena pausa para a animação de "digitando" não piscar
+      await new Promise((r) => window.setTimeout(r, 350));
+
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `model-${Date.now()}`,
+          role: 'model',
+          text: data.reply as string,
+          whatsapp: Boolean(data.whatsapp),
+        },
+      ]);
     } catch (err: unknown) {
       setErrorMsg(
         err instanceof Error
@@ -418,168 +364,172 @@ export function CommercialChatWidget() {
       <div className="mx-auto flex max-w-[1376px] justify-end px-3 sm:px-6 lg:px-8">
         <div
           data-testid="floating-contact-dock"
-          className="pointer-events-auto flex flex-col items-end gap-2.5 sm:gap-3"
+          className="pointer-events-auto flex flex-col items-end gap-3"
         >
-          {/* High-Contrast Site-Matched Tira-Dúvidas Drawer */}
           <AnimatePresence>
             {chatOpen && (
               <motion.section
                 key="chat-panel"
                 id="cluis-commercial-chat"
                 data-testid="commercial-chat-drawer"
-                aria-label="Tira-dúvidas Cluis"
-                initial={{ opacity: 0, y: 16, scale: 0.94 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: 12, scale: 0.95 }}
+                aria-label="Assistente Cluis"
+                initial={{ opacity: 0, y: 20, scale: 0.92, filter: 'blur(6px)' }}
+                animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
+                exit={{ opacity: 0, y: 14, scale: 0.94, filter: 'blur(4px)' }}
                 transition={FLUID_SPRING}
                 style={{ transformOrigin: 'bottom right' }}
-                className="flex h-[500px] max-h-[76dvh] w-[calc(100vw-1.5rem)] max-w-[400px] flex-col overflow-hidden rounded-3xl border border-[#16394E]/25 bg-white shadow-[0_28px_70px_rgba(7,23,34,0.38)]"
+                className="flex h-[560px] max-h-[78dvh] w-[calc(100vw-1.5rem)] max-w-[392px] flex-col overflow-hidden rounded-[28px] bg-[#F3F8FC] shadow-[0_32px_80px_-12px_rgba(7,23,34,0.5),0_0_0_1px_rgba(13,37,52,0.08)]"
               >
-                {/* Header */}
-                <div className="flex items-center justify-between gap-2.5 border-b border-white/10 bg-[#0B2231] px-4 py-3.5 text-white sm:gap-3 sm:px-5">
-                  <div className="flex min-w-0 flex-1 items-center gap-3">
-                    <span
-                      aria-hidden="true"
-                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-[#285E7B] text-white shadow-[0_6px_14px_rgba(0,0,0,0.22)]"
-                    >
-                      <MessageCircleQuestion className="h-4.5 w-4.5" />
-                    </span>
-                    <div className="min-w-0">
-                      <h2 className="truncate font-display text-sm font-bold tracking-tight">
-                        Tira-dúvidas Cluis
-                      </h2>
-                      <p className="truncate text-[11px] text-[#B8D9EA]">
-                        Produtos, pedidos e rotas na região
-                      </p>
+                {/* Cabeçalho escuro no estilo do hero */}
+                <div className="relative overflow-hidden bg-[#071722] px-5 pt-4 pb-5 text-white">
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_90%_at_85%_0%,rgba(99,168,204,0.35),transparent_60%)]"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 opacity-[0.18] [background-image:var(--tex-curvas-escuro)] [background-size:520px]"
+                  />
+                  <div className="relative flex items-center justify-between gap-3">
+                    <div className="flex min-w-0 items-center gap-3">
+                      <span className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white shadow-[0_8px_20px_rgba(0,0,0,0.3)]">
+                        <img
+                          src={MEDIA_ASSETS.logoCluis}
+                          alt=""
+                          className="h-8 w-auto object-contain"
+                        />
+                        <span className="absolute -right-0.5 -bottom-0.5 h-3 w-3 rounded-full border-2 border-[#071722] bg-[#3DDC84]" />
+                      </span>
+                      <div className="min-w-0">
+                        <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#A8D1E7]">
+                          Atendimento Cluis
+                        </p>
+                        <h2 className="truncate font-display text-[17px] font-semibold leading-tight tracking-tight">
+                          Assistente
+                        </h2>
+                        <p className="mt-0.5 flex items-center gap-1.5 text-[11px] text-[#C3D9E6]">
+                          <span className="relative flex h-1.5 w-1.5">
+                            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#3DDC84] opacity-70" />
+                            <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#3DDC84]" />
+                          </span>
+                          Online, responde na hora
+                        </p>
+                      </div>
                     </div>
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <button
-                      type="button"
-                      onClick={handleReset}
-                      title="Reiniciar conversa"
-                      aria-label="Reiniciar conversa"
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-full text-[#C2D4DF] transition-colors hover:bg-white/12 hover:text-white"
-                    >
-                      <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setChatOpen(false)}
-                      aria-label="Fechar tira-dúvidas"
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-full text-[#C2D4DF] transition-colors hover:bg-white/12 hover:text-white"
-                    >
-                      <X className="h-4 w-4" aria-hidden="true" />
-                    </button>
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={handleReset}
+                        title="Recomeçar conversa"
+                        aria-label="Recomeçar conversa"
+                        className="inline-flex h-9 w-9 items-center justify-center rounded-full text-[#C2D4DF] transition-colors hover:bg-white/12 hover:text-white"
+                      >
+                        <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setChatOpen(false)}
+                        aria-label="Fechar assistente"
+                        className="inline-flex h-9 w-9 items-center justify-center rounded-full text-[#C2D4DF] transition-colors hover:bg-white/12 hover:text-white"
+                      >
+                        <X className="h-4.5 w-4.5" aria-hidden="true" />
+                      </button>
+                    </div>
                   </div>
                 </div>
 
-                {/* Coastal-Slate Thread Backdrop so White Elevated Blocks Stand Out Clearly */}
+                {/* Conversa */}
                 <div
                   ref={threadRef}
                   data-testid="chat-thread"
-                  className="flex-1 space-y-3.5 overflow-y-auto bg-[#DAE6F0] p-4"
+                  className="relative -mt-3 flex-1 space-y-3 overflow-y-auto rounded-t-[22px] bg-[#F3F8FC] px-4 pt-5 pb-4"
                 >
                   {messages.map((msg) => {
                     const isUser = msg.role === 'user';
                     return (
-                      <div
+                      <motion.div
                         key={msg.id}
+                        initial={{ opacity: 0, y: 10, scale: 0.98 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        transition={{ duration: 0.28, ease: FLUID_EASE }}
                         className={`flex flex-col ${isUser ? 'items-end' : 'items-start'}`}
                       >
                         <div
-                          className={`max-w-[90%] rounded-2xl px-4 py-3 text-[13px] leading-relaxed ${
+                          className={`max-w-[86%] px-4 py-2.5 text-[13.5px] leading-relaxed ${
                             isUser
-                              ? 'whitespace-pre-wrap bg-[#0D2534] text-white shadow-[0_8px_20px_rgba(11,34,49,0.22)]'
-                              : 'cluis-block text-[#1C2E3A]'
+                              ? 'whitespace-pre-wrap rounded-[20px] rounded-br-md bg-gradient-to-b from-[#1E4F6C] to-[#0D2534] text-white shadow-[0_8px_20px_-6px_rgba(11,34,49,0.45)]'
+                              : 'rounded-[20px] rounded-bl-md border border-[#0D2534]/[0.06] bg-white text-[#1C2E3A] shadow-[0_4px_14px_-6px_rgba(11,34,49,0.16)]'
                           }`}
                         >
                           {isUser ? msg.text : renderFormattedReply(msg.text)}
                         </div>
 
-                        {!isUser &&
-                          msg.mapsSources &&
-                          msg.mapsSources.length > 0 && (
-                            <div className="cluis-block mt-2 w-full max-w-[90%] rounded-2xl px-3.5 py-2.5">
-                              <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#285E7B]">
-                                Referências no Google Maps
-                              </p>
-                              <ul className="mt-1.5 space-y-1.5">
-                                {msg.mapsSources.map((src) => (
-                                  <li key={src.uri}>
-                                    <a
-                                      href={src.uri}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#16394E] hover:text-[#285E7B] hover:underline"
-                                    >
-                                      <MapPin
-                                        className="h-3.5 w-3.5 shrink-0 text-[#EA7317]"
-                                        aria-hidden="true"
-                                      />
-                                      <span>{src.title}</span>
-                                      <ExternalLink
-                                        className="h-3 w-3 shrink-0 opacity-70"
-                                        aria-hidden="true"
-                                      />
-                                    </a>
-                                    {src.snippet && (
-                                      <p className="mt-0.5 pl-5 text-[11px] leading-snug text-[#586B78]">
-                                        {src.snippet}
-                                      </p>
-                                    )}
-                                  </li>
-                                ))}
-                              </ul>
-                            </div>
-                          )}
-                      </div>
+                        {!isUser && msg.whatsapp && (
+                          <a
+                            href={directWhatsAppUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="mt-2 inline-flex items-center gap-2 rounded-full bg-[#0D2534] px-3.5 py-2 text-xs font-semibold text-white shadow-[0_6px_16px_-4px_rgba(11,34,49,0.4)] transition-colors hover:bg-[#285E7B]"
+                          >
+                            <WhatsAppBubbleSvg className="h-3.5 w-3.5 shrink-0 text-[#A8D1E7]" />
+                            Falar com o Carlos no WhatsApp
+                          </a>
+                        )}
+                      </motion.div>
                     );
                   })}
 
                   {sending && (
-                    <div className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-xs font-medium text-[#16394E] shadow-sm">
-                      <Loader2
-                        className="h-3.5 w-3.5 animate-spin text-[#285E7B]"
-                        aria-hidden="true"
-                      />
-                      <span>Consultando informações...</span>
-                    </div>
+                    <motion.div
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className="inline-flex items-center gap-1 rounded-[20px] rounded-bl-md border border-[#0D2534]/[0.06] bg-white px-4 py-3.5 shadow-[0_4px_14px_-6px_rgba(11,34,49,0.16)]"
+                      aria-label="Digitando"
+                    >
+                      {[0, 1, 2].map((i) => (
+                        <motion.span
+                          key={i}
+                          className="h-1.5 w-1.5 rounded-full bg-[#285E7B]"
+                          animate={{ y: [0, -4, 0], opacity: [0.4, 1, 0.4] }}
+                          transition={{ duration: 0.9, repeat: Infinity, delay: i * 0.15 }}
+                        />
+                      ))}
+                    </motion.div>
                   )}
 
                   {errorMsg && (
                     <div
                       role="alert"
-                      className="rounded-2xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs font-medium text-amber-950 shadow-sm"
+                      className="rounded-2xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs font-medium text-amber-950"
                     >
                       {errorMsg}
                     </div>
                   )}
 
                   {messages.length === 1 && !sending && (
-                    <div className="pt-1">
-                      <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.06em] text-[#285E7B]">
+                    <div className="pt-2">
+                      <p className="mb-2.5 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#285E7B]">
                         Perguntas rápidas
                       </p>
-                      <div className="flex flex-col gap-2">
-                        {QUICK_PROMPTS.map((item) => {
+                      <div className="grid grid-cols-2 gap-2">
+                        {QUICK_PROMPTS.map((item, idx) => {
                           const Icon = item.icon;
                           return (
                             <motion.button
                               key={item.text}
                               type="button"
-                              whileHover={{ scale: 1.015, y: -1 }}
-                              whileTap={{ scale: 0.98 }}
-                              transition={TACTILE_SPRING}
+                              initial={{ opacity: 0, y: 8 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              transition={{ delay: 0.08 + idx * 0.05, duration: 0.3, ease: FLUID_EASE }}
+                              whileHover={{ y: -2 }}
+                              whileTap={{ scale: 0.97 }}
                               onClick={() => void sendMessage(item.text)}
-                              className="cluis-block cluis-block-interactive group flex items-center justify-between gap-2.5 rounded-2xl px-3.5 py-2.5 text-left text-xs font-semibold text-[#0D2534]"
+                              className="group flex flex-col items-start gap-2 rounded-2xl border border-[#0D2534]/[0.08] bg-white p-3 text-left text-[12px] font-semibold leading-snug text-[#0D2534] shadow-[0_2px_8px_-4px_rgba(11,34,49,0.15)] transition-colors hover:border-[#285E7B]/40"
                             >
-                              <span className="flex items-center gap-2.5">
-                                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-[#EAF3F8] text-[#285E7B] transition-colors group-hover:bg-[#0D2534] group-hover:text-white">
-                                  <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-                                </span>
-                                <span className="leading-snug">{item.text}</span>
+                              <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-[#EAF3F8] text-[#285E7B] transition-colors group-hover:bg-[#0D2534] group-hover:text-white">
+                                <Icon className="h-3.5 w-3.5" aria-hidden="true" />
                               </span>
+                              {item.text}
                             </motion.button>
                           );
                         })}
@@ -588,99 +538,81 @@ export function CommercialChatWidget() {
                   )}
                 </div>
 
-                {/* Composer */}
+                {/* Campo de mensagem */}
                 <form
                   onSubmit={handleSubmit}
-                  className="border-t border-[#C6D5E0] bg-white px-3.5 pt-2.5 pb-3.5"
+                  className="border-t border-[#0D2534]/[0.07] bg-white px-3.5 pt-3 pb-3"
                 >
-                  <div className="mb-2 flex items-center justify-between gap-2">
-                    <button
-                      type="button"
-                      onClick={requestLocation}
-                      disabled={locating}
-                      className={`inline-flex items-center gap-1.5 text-[11px] font-semibold transition-colors ${
-                        userLocation
-                          ? 'text-[#EA7317]'
-                          : 'text-[#4C6270] hover:text-[#0D2534]'
-                      }`}
-                    >
-                      <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>
-                        {locating
-                          ? 'Obtendo localização...'
-                          : userLocation
-                            ? 'Localização ativa (clique para desativar)'
-                            : 'Usar minha localização para rotas'}
-                      </span>
-                    </button>
-                  </div>
-
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 rounded-full border border-[#C6D5E0] bg-[#F4F8FB] p-1 pl-4 transition-colors focus-within:border-[#285E7B] focus-within:bg-white">
                     <input
                       ref={inputRef}
                       type="text"
                       value={input}
                       onChange={(e) => setInput(e.target.value)}
-                      placeholder="Digite sua dúvida ou cidade..."
-                      aria-label="Mensagem para o tira-dúvidas Cluis"
+                      placeholder="Escreva sua dúvida..."
+                      aria-label="Mensagem para o assistente Cluis"
                       disabled={sending}
-                      className="min-h-[40px] min-w-0 flex-1 rounded-full border border-[#B8CAD6] bg-[#F4F8FB] px-4 text-sm text-[#0D2534] placeholder:text-[#667B88] transition-colors focus:border-[#16394E] focus:bg-white focus:outline-none disabled:opacity-60"
+                      className="min-h-[38px] min-w-0 flex-1 bg-transparent text-sm text-[#0D2534] placeholder:text-[#6B7E8A] focus:outline-none disabled:opacity-60"
                     />
                     <motion.button
                       type="submit"
-                      whileHover={{ scale: 1.05 }}
-                      whileTap={{ scale: 0.94 }}
+                      whileHover={{ scale: 1.06 }}
+                      whileTap={{ scale: 0.92 }}
                       transition={TACTILE_SPRING}
                       disabled={sending || !input.trim()}
                       aria-label="Enviar mensagem"
-                      className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#0D2534] text-white shadow-[0_6px_16px_rgba(13,37,52,0.22)] transition-colors hover:bg-[#285E7B] disabled:cursor-not-allowed disabled:opacity-45"
+                      className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-b from-[#1E4F6C] to-[#0D2534] text-white shadow-[0_6px_14px_-4px_rgba(11,34,49,0.5)] disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       <Send className="h-4 w-4" aria-hidden="true" />
                     </motion.button>
                   </div>
+                  <p className="mt-2 text-center text-[10.5px] text-[#6B7E8A]">
+                    Respostas automáticas. Preço e prazo, só com o Carlos.
+                  </p>
                 </form>
               </motion.section>
             )}
           </AnimatePresence>
 
-          {/* Discreet Floating Editorial Contact Dock (All Viewports — Zero Bottom Bar on Mobile) */}
+          {/* Barra flutuante: assistente + WhatsApp */}
           <motion.div
             role="group"
             aria-label="Atalhos de contato Cluis"
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
+            initial={{ opacity: 0, y: 16, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
             whileHover={{ y: -2 }}
-            transition={{ duration: 0.32, ease: FLUID_EASE }}
+            transition={{ duration: 0.4, ease: FLUID_EASE, delay: 0.6 }}
             className="flex max-w-[calc(100vw-1.5rem)] items-center gap-1.5 rounded-full border border-white/22 bg-[#071722]/95 p-1.5 shadow-[0_18px_44px_rgba(7,23,34,0.48),inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-xl"
           >
-            {aiChatAvailable && (
-            <>
-            <MagneticDockControl
-              icon={
-                chatOpen ? (
-                  <X className="h-4.5 w-4.5 shrink-0" aria-hidden="true" />
-                ) : (
-                  <MessageCircleQuestion
-                    className="h-4.5 w-4.5 shrink-0 text-[#A8D1E7]"
-                    aria-hidden="true"
-                  />
-                )
-              }
-              label="Tira-dúvidas"
-              active={chatOpen}
-              controlsId="cluis-commercial-chat"
-              ariaLabel={
-                chatOpen
-                  ? 'Fechar tira-dúvidas Cluis'
-                  : 'Abrir tira-dúvidas Cluis'
-              }
-              variant="secondary"
-              onClick={() => setChatOpen((prev) => !prev)}
-            />
+            <span className="relative inline-flex">
+              {!hasOpened && !chatOpen && (
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 animate-ping rounded-full bg-[#63A8CC]/40 [animation-duration:2.2s]"
+                />
+              )}
+              <MagneticDockControl
+                icon={
+                  chatOpen ? (
+                    <X className="h-4.5 w-4.5 shrink-0" aria-hidden="true" />
+                  ) : (
+                    <MessageCircleQuestion
+                      className="h-4.5 w-4.5 shrink-0 text-[#A8D1E7]"
+                      aria-hidden="true"
+                    />
+                  )
+                }
+                label="Tirar dúvidas"
+                active={chatOpen}
+                alwaysShowLabelOnTouch
+                controlsId="cluis-commercial-chat"
+                ariaLabel={chatOpen ? 'Fechar assistente Cluis' : 'Abrir assistente Cluis'}
+                variant="secondary"
+                onClick={() => setChatOpen((prev) => !prev)}
+              />
+            </span>
 
             <span aria-hidden="true" className="h-5 w-px bg-white/16" />
-            </>
-            )}
 
             <MagneticDockControl
               icon={<WhatsAppBubbleSvg className="h-4.5 w-4.5 shrink-0" />}

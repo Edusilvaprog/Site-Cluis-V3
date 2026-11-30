@@ -4,18 +4,15 @@
  * Faz o mesmo que o server.ts (Express) faz no computador:
  *   GET  /api/cnpj/:cnpj      consulta CNPJ (BrasilAPI, com ReceitaWS de reserva)
  *   GET  /api/cep/:cep        consulta CEP (ViaCEP, com BrasilAPI de reserva)
- *   GET  /api/chat/status     informa se o assistente tem chave do Gemini
- *   POST /api/chat            assistente comercial (Gemini)
+ *   GET  /api/chat/status     informa que o assistente está disponível
+ *   POST /api/chat            assistente: respostas padrão + IA do Cloudflare
  *   POST /api/quote-pdf       guarda o PDF do orçamento por 24 h (KV)
  *   GET  /api/quote-pdf/:id   abre o PDF guardado
  * Todo o resto é o site (pasta dist), servido pelo binding ASSETS.
  */
 import { CLUIS_SYSTEM_INSTRUCTION } from '../src/utils/chatSystemPrompt';
-import {
-  extractMapsGroundingSources,
-  sanitizeChatHistory,
-  type RawGroundingChunk,
-} from '../src/utils/chatLogic';
+import { sanitizeChatHistory } from '../src/utils/chatLogic';
+import { FAQ_FALLBACK, matchFaq } from '../src/utils/chatFaq';
 
 interface KvNamespace {
   get(key: string, type: 'arrayBuffer'): Promise<ArrayBuffer | null>;
@@ -32,7 +29,8 @@ interface KvNamespace {
 
 interface Env {
   ASSETS: { fetch(request: Request): Promise<Response> };
-  GEMINI_API_KEY?: string;
+  /** IA do Cloudflare (Workers AI), sem chave: cota grátis diária */
+  AI?: { run(model: string, input: unknown): Promise<unknown> };
   /** opcional: sem ele o site funciona, só o link do PDF no WhatsApp fica de fora */
   QUOTE_PDFS?: KvNamespace;
 }
@@ -191,18 +189,16 @@ async function handleCep(raw: string): Promise<Response> {
   return json({ error: 'Não foi possível consultar o CEP agora.' }, 502);
 }
 
-/* ---------------- Chat (Gemini) ---------------- */
+/* ---------------- Chat: respostas padrão + IA do Cloudflare ---------------- */
 
-interface GeminiResponse {
-  candidates?: {
-    content?: { parts?: { text?: string }[] };
-    groundingMetadata?: { groundingChunks?: RawGroundingChunk[] };
-  }[];
-  error?: { code?: number; message?: string; status?: string };
+const AI_MODEL = '@cf/meta/llama-3.1-8b-instruct';
+
+function chatReply(answer: string, whatsapp: boolean, source: 'faq' | 'ia' | 'reserva') {
+  return json({ reply: answer, whatsapp, source, mapsSources: [] });
 }
 
 async function handleChat(request: Request, env: Env): Promise<Response> {
-  let body: { messages?: unknown; userLocation?: { latitude?: unknown; longitude?: unknown } };
+  let body: { messages?: unknown };
   try {
     body = await request.json();
   } catch {
@@ -210,91 +206,41 @@ async function handleChat(request: Request, env: Env): Promise<Response> {
   }
 
   const history = sanitizeChatHistory(body?.messages);
-  if (history.length === 0 || history[history.length - 1].role !== 'user') {
+  const last = history[history.length - 1];
+  if (!last || last.role !== 'user') {
     return json({ error: 'Envie uma mensagem válida para iniciar o atendimento.' }, 400);
   }
 
-  const apiKey = env.GEMINI_API_KEY?.trim();
-  if (!apiKey) {
-    return json({ error: 'Assistente comercial indisponível no momento.' }, 503);
-  }
+  // 1. resposta padrão (grátis e sem limite)
+  const faq = matchFaq(last.text);
+  if (faq) return chatReply(faq.answer, Boolean(faq.whatsapp), 'faq');
 
-  const loc = body?.userLocation;
-  const hasLocation =
-    loc &&
-    typeof loc.latitude === 'number' &&
-    typeof loc.longitude === 'number' &&
-    Number.isFinite(loc.latitude) &&
-    Number.isFinite(loc.longitude);
-
-  const contents = history.map((turn) => ({ role: turn.role, parts: [{ text: turn.text }] }));
-
-  const callGemini = async (useMaps: boolean) => {
-    const payload: Record<string, unknown> = {
-      contents,
-      systemInstruction: { parts: [{ text: CLUIS_SYSTEM_INSTRUCTION }] },
-    };
-    if (useMaps) {
-      payload.tools = [{ googleMaps: {} }];
-      if (hasLocation) {
-        payload.toolConfig = {
-          retrievalConfig: {
-            latLng: { latitude: loc.latitude as number, longitude: loc.longitude as number },
-          },
-        };
+  // 2. IA do Cloudflare
+  if (env.AI) {
+    try {
+      const result = (await env.AI.run(AI_MODEL, {
+        messages: [
+          { role: 'system', content: CLUIS_SYSTEM_INSTRUCTION },
+          ...history.slice(-8).map((turn) => ({
+            role: turn.role === 'model' ? 'assistant' : 'user',
+            content: turn.text,
+          })),
+        ],
+        max_tokens: 320,
+        temperature: 0.3,
+      })) as { response?: string };
+      const reply = (result?.response ?? '').trim();
+      if (reply) {
+        return chatReply(reply, /whatsapp/i.test(reply), 'ia');
       }
+    } catch (error) {
+      // cota do dia esgotada ou instabilidade: segue para o WhatsApp
+      console.error('Workers AI error', error);
     }
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-        body: JSON.stringify(payload),
-      },
-    );
-    const data = (await response.json().catch(() => ({}))) as GeminiResponse;
-    return { status: response.status, data };
-  };
-
-  try {
-    let result = await callGemini(true);
-    if (result.status === 429) {
-      // cota do Maps esgotada no plano gratuito: tenta de novo sem o Maps
-      await new Promise((r) => setTimeout(r, 450));
-      result = await callGemini(false);
-    }
-
-    if (result.status === 429) {
-      return json(
-        { error: 'Muitas perguntas ao mesmo tempo. Aguarde alguns instantes ou fale direto no WhatsApp.' },
-        429,
-      );
-    }
-    if (result.status === 400 || result.status === 403) {
-      console.error('Gemini auth/config error', result.data?.error);
-      return json({ error: 'O assistente está indisponível agora. Fale direto no WhatsApp.' }, result.status);
-    }
-    if (result.status >= 300) {
-      console.error('Gemini error', result.status, result.data?.error);
-      return json({ error: 'Ocorreu uma instabilidade ao consultar o assistente. Tente novamente em instantes.' }, 502);
-    }
-
-    const candidate = result.data.candidates?.[0];
-    const replyText = (candidate?.content?.parts ?? [])
-      .map((p) => p.text ?? '')
-      .join('')
-      .trim();
-    if (!replyText) {
-      return json({ error: 'Não foi possível gerar uma resposta agora. Tente novamente.' }, 502);
-    }
-    return json({
-      reply: replyText,
-      mapsSources: extractMapsGroundingSources(candidate?.groundingMetadata?.groundingChunks),
-    });
-  } catch (error) {
-    console.error('Chat API error', error);
-    return json({ error: 'Ocorreu uma instabilidade ao consultar o assistente. Tente novamente em instantes.' }, 502);
   }
+
+  // 3. WhatsApp
+  return chatReply(FAQ_FALLBACK.answer, true, 'reserva');
 }
 
 /* ---------------- PDF do orçamento ---------------- */
@@ -399,7 +345,7 @@ export default {
         return handleCep(decodeURIComponent(match[1]));
       }
       if (method === 'GET' && pathname === '/api/chat/status') {
-        return json({ configured: Boolean(env.GEMINI_API_KEY?.trim()) });
+        return json({ configured: true });
       }
       if (method === 'POST' && pathname === '/api/chat') {
         return handleChat(request, env);

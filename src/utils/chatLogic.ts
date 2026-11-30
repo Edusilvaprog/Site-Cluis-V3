@@ -9,6 +9,8 @@ export interface ChatMessageItem {
   role: 'user' | 'model';
   text: string;
   mapsSources?: MapsSourceLink[];
+  /** mostra o botão do WhatsApp abaixo da resposta */
+  whatsapp?: boolean;
 }
 
 export interface RawGroundingChunk {
