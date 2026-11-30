@@ -262,7 +262,7 @@ async function handleChat(request: Request, env: Env): Promise<Response> {
     ];
     for (const model of AI_MODELS) {
       try {
-        const result = await env.AI.run(model, { messages, max_tokens: 320, temperature: 0.3 });
+        const result = await env.AI.run(model, { messages, max_tokens: 220, temperature: 0.2 });
         const reply = cleanAiText(extractAiText(result));
         if (reply) {
           return chatReply(reply, /whatsapp/i.test(reply), 'ia', model);
