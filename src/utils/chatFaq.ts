@@ -148,6 +148,20 @@ const FAQ_ENTRIES: FaqEntry[] = [
     answer: 'O prazo depende da fábrica e da sua cidade. O Carlos informa o prazo certo junto com o orçamento.',
   },
   {
+    id: 'garantia',
+    priority: 3,
+    keywords: ['garantia', 'defeito', 'troca', 'trocar', 'assistencia', 'devolucao', 'devolver'],
+    answer: `A garantia e as trocas seguem as regras de cada fábrica e de cada produto. O Carlos confirma os detalhes pelo WhatsApp ${WHATSAPP}.`,
+    whatsapp: true,
+  },
+  {
+    id: 'estoque',
+    priority: 3,
+    keywords: ['estoque', 'disponivel', 'disponibilidade', 'tem pronta entrega', 'pronta entrega', 'em falta'],
+    answer: `A disponibilidade muda conforme a fábrica e o momento. O Carlos confirma junto com o orçamento ou pelo WhatsApp ${WHATSAPP}.`,
+    whatsapp: true,
+  },
+  {
     id: 'nota-fiscal',
     priority: 3,
     keywords: ['nota fiscal', 'nf', 'nfe', 'boleto', 'boletos', 'faturamento', 'fatura', 'quem fatura', 'faturado'],

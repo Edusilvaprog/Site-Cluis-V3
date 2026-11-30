@@ -18,6 +18,8 @@ test('assuntos sensíveis vencem o nome do produto', () => {
   assert.equal(id('Tem fechadura que não enferruja no litoral?'), 'maresia');
   assert.equal(id('Quem emite a nota fiscal?'), 'nota-fiscal');
   assert.equal(id('Qual o pedido mínimo?'), 'pedido-minimo');
+  assert.equal(id('Qual a garantia da fechadura digital?'), 'garantia');
+  assert.equal(id('Tem disjuntor em estoque?'), 'estoque');
 });
 
 test('produtos de cada fábrica', () => {
