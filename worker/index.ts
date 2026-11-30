@@ -191,10 +191,43 @@ async function handleCep(raw: string): Promise<Response> {
 
 /* ---------------- Chat: respostas padrão + IA do Cloudflare ---------------- */
 
-const AI_MODEL = '@cf/meta/llama-3.1-8b-instruct';
+/** Modelos gratuitos, na ordem de tentativa (se um falhar, tenta o próximo). */
+const AI_MODELS = [
+  '@cf/meta/llama-3.1-8b-instruct-fast',
+  '@cf/meta/llama-3.1-8b-instruct',
+  '@cf/zai-org/glm-4.7-flash',
+  '@cf/google/gemma-4-26b-a4b-it',
+];
 
-function chatReply(answer: string, whatsapp: boolean, source: 'faq' | 'ia' | 'reserva') {
-  return json({ reply: answer, whatsapp, source, mapsSources: [] });
+function chatReply(
+  answer: string,
+  whatsapp: boolean,
+  source: 'faq' | 'ia' | 'reserva',
+  aiNote?: string,
+) {
+  const response = json({ reply: answer, whatsapp, source, mapsSources: [] });
+  // diagnóstico discreto (não aparece para o cliente)
+  if (aiNote) response.headers.set('x-cluis-ia', aiNote.slice(0, 300));
+  return response;
+}
+
+/** Extrai o texto da resposta, aceitando os formatos dos modelos do Workers AI. */
+function extractAiText(result: unknown): string {
+  const r = result as {
+    response?: unknown;
+    choices?: { message?: { content?: unknown } }[];
+    output_text?: unknown;
+  };
+  const candidates = [r?.response, r?.choices?.[0]?.message?.content, r?.output_text];
+  for (const c of candidates) {
+    if (typeof c === 'string' && c.trim()) return c.trim();
+  }
+  return '';
+}
+
+/** Tira trechos de raciocínio que alguns modelos devolvem. */
+function cleanAiText(text: string): string {
+  return text.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
 }
 
 async function handleChat(request: Request, env: Env): Promise<Response> {
@@ -216,31 +249,36 @@ async function handleChat(request: Request, env: Env): Promise<Response> {
   if (faq) return chatReply(faq.answer, Boolean(faq.whatsapp), 'faq');
 
   // 2. IA do Cloudflare
-  if (env.AI) {
-    try {
-      const result = (await env.AI.run(AI_MODEL, {
-        messages: [
-          { role: 'system', content: CLUIS_SYSTEM_INSTRUCTION },
-          ...history.slice(-8).map((turn) => ({
-            role: turn.role === 'model' ? 'assistant' : 'user',
-            content: turn.text,
-          })),
-        ],
-        max_tokens: 320,
-        temperature: 0.3,
-      })) as { response?: string };
-      const reply = (result?.response ?? '').trim();
-      if (reply) {
-        return chatReply(reply, /whatsapp/i.test(reply), 'ia');
+  const notes: string[] = [];
+  if (!env.AI) {
+    notes.push('sem binding AI');
+  } else {
+    const messages = [
+      { role: 'system', content: CLUIS_SYSTEM_INSTRUCTION },
+      ...history.slice(-8).map((turn) => ({
+        role: turn.role === 'model' ? 'assistant' : 'user',
+        content: turn.text,
+      })),
+    ];
+    for (const model of AI_MODELS) {
+      try {
+        const result = await env.AI.run(model, { messages, max_tokens: 320, temperature: 0.3 });
+        const reply = cleanAiText(extractAiText(result));
+        if (reply) {
+          return chatReply(reply, /whatsapp/i.test(reply), 'ia', model);
+        }
+        notes.push(`${model}: vazio`);
+      } catch (error) {
+        // cota do dia esgotada, modelo indisponível ou instabilidade: tenta o próximo
+        const msg = error instanceof Error ? error.message : String(error);
+        notes.push(`${model}: ${msg}`);
+        console.error('Workers AI error', model, msg);
       }
-    } catch (error) {
-      // cota do dia esgotada ou instabilidade: segue para o WhatsApp
-      console.error('Workers AI error', error);
     }
   }
 
   // 3. WhatsApp
-  return chatReply(FAQ_FALLBACK.answer, true, 'reserva');
+  return chatReply(FAQ_FALLBACK.answer, true, 'reserva', notes.join(' | '));
 }
 
 /* ---------------- PDF do orçamento ---------------- */
