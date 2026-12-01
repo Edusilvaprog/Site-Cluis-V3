@@ -29,7 +29,7 @@ const WHATSAPP = '(13) 99804-5406';
 
 export const FAQ_FALLBACK: FaqAnswer = {
   id: 'nao-sei',
-  answer: `Essa eu prefiro não arriscar. O Carlos responde certinho pelo WhatsApp ${WHATSAPP}, de segunda a sexta, das 8h às 18h.`,
+  answer: `Essa eu prefiro não arriscar. Pelo WhatsApp ${WHATSAPP} a gente responde certinho, de segunda a sexta, das 8h às 18h.`,
   whatsapp: true,
 };
 
@@ -91,7 +91,7 @@ const FAQ_ENTRIES: FaqEntry[] = [
     priority: 3,
     keywords: ['maresia', 'litoral', 'praia', 'ferrugem', 'enferruja', 'oxidacao', 'oxida', 'inox'],
     answer:
-      'Para o litoral, a Soprano tem fechaduras e ferragens com acabamento em inox, que resistem melhor à maresia. O Carlos indica os modelos certos para a sua loja pelo WhatsApp.',
+      'Para o litoral, a Soprano tem fechaduras e ferragens com acabamento em inox, que resistem melhor à maresia. Pelo WhatsApp indicamos os modelos certos para a sua loja.',
     whatsapp: true,
   },
   {
@@ -121,7 +121,7 @@ const FAQ_ENTRIES: FaqEntry[] = [
     id: 'visita',
     priority: 3,
     keywords: ['visita', 'visitar', 'visitam', 'ir na loja', 'vir na loja', 'presencial', 'passar na loja'],
-    answer: `Sim, o Carlos visita as lojas da Baixada Santista e do Vale do Ribeira para apresentar as linhas, conferir códigos e ajudar na reposição. Para agendar, chame no WhatsApp ${WHATSAPP}.`,
+    answer: `Sim, visitamos as lojas da Baixada Santista e do Vale do Ribeira para apresentar as linhas, conferir códigos e ajudar na reposição. Para agendar, chame no WhatsApp ${WHATSAPP}.`,
     whatsapp: true,
   },
 
@@ -131,7 +131,7 @@ const FAQ_ENTRIES: FaqEntry[] = [
     priority: 3,
     keywords: ['preco', 'precos', 'valor', 'valores', 'quanto custa', 'quanto e', 'quanto sai', 'tabela', 'desconto', 'barato'],
     answer:
-      'Os preços mudam conforme a fábrica, a quantidade e as condições do pedido, por isso enviamos sempre por orçamento. Monte o seu na seção Orçamento ou chame o Carlos no WhatsApp.',
+      'Os preços mudam conforme a fábrica, a quantidade e as condições do pedido, por isso enviamos sempre por orçamento. Monte o seu na seção Orçamento ou chame no WhatsApp.',
     whatsapp: true,
   },
   {
@@ -145,20 +145,20 @@ const FAQ_ENTRIES: FaqEntry[] = [
     id: 'prazo',
     priority: 3,
     keywords: ['prazo', 'entrega', 'quando chega', 'frete', 'demora', 'dias para chegar'],
-    answer: 'O prazo depende da fábrica e da sua cidade. O Carlos informa o prazo certo junto com o orçamento.',
+    answer: 'O prazo depende da fábrica e da sua cidade. Informamos o prazo certo junto com o orçamento.',
   },
   {
     id: 'garantia',
     priority: 3,
     keywords: ['garantia', 'defeito', 'troca', 'trocar', 'assistencia', 'devolucao', 'devolver'],
-    answer: `A garantia e as trocas seguem as regras de cada fábrica e de cada produto. O Carlos confirma os detalhes pelo WhatsApp ${WHATSAPP}.`,
+    answer: `A garantia e as trocas seguem as regras de cada fábrica e de cada produto. Confirmamos os detalhes pelo WhatsApp ${WHATSAPP}.`,
     whatsapp: true,
   },
   {
     id: 'estoque',
     priority: 3,
     keywords: ['estoque', 'disponivel', 'disponibilidade', 'tem pronta entrega', 'pronta entrega', 'em falta'],
-    answer: `A disponibilidade muda conforme a fábrica e o momento. O Carlos confirma junto com o orçamento ou pelo WhatsApp ${WHATSAPP}.`,
+    answer: `A disponibilidade muda conforme a fábrica e o momento. Confirmamos junto com o orçamento ou pelo WhatsApp ${WHATSAPP}.`,
     whatsapp: true,
   },
   {
@@ -173,7 +173,7 @@ const FAQ_ENTRIES: FaqEntry[] = [
     priority: 2,
     keywords: ['orcamento', 'cotacao', 'como compro', 'como comprar', 'fazer pedido', 'fazer um pedido', 'comprar', 'pedido'],
     answer:
-      'É simples: na seção Orçamento, marque as fábricas e os produtos, preencha os dados da empresa e envie pelo WhatsApp. O Carlos responde com preço e condições de cada fábrica.',
+      'É simples: na seção Orçamento, marque as fábricas e os produtos, preencha os dados da empresa e envie pelo WhatsApp. Respondemos com preço e condições de cada fábrica.',
   },
 
   // ---- contato ----
@@ -181,7 +181,7 @@ const FAQ_ENTRIES: FaqEntry[] = [
     id: 'contato',
     priority: 2,
     keywords: ['contato', 'telefone', 'whatsapp', 'zap', 'falar com', 'atendente', 'vendedor', 'representante', 'email', 'e-mail', 'instagram', 'horario', 'carlos'],
-    answer: `Fale com o Carlos pelo WhatsApp ${WHATSAPP}, de segunda a sexta, das 8h às 18h. Também atendemos pelo e-mail contato@cluisrepresentacoes.com.br e no Instagram @cluisrep.`,
+    answer: `Fale com a gente pelo WhatsApp ${WHATSAPP} (Carlos), de segunda a sexta, das 8h às 18h. Também atendemos pelo e-mail contato@cluisrepresentacoes.com.br e no Instagram @cluisrep.`,
     whatsapp: true,
   },
   {
@@ -195,7 +195,7 @@ const FAQ_ENTRIES: FaqEntry[] = [
     id: 'agradecimento',
     priority: 0,
     keywords: ['obrigado', 'obrigada', 'valeu', 'agradeco', 'brigado', 'show', 'perfeito'],
-    answer: `Por nada! Se precisar, é só chamar. Para orçamento, o Carlos atende no WhatsApp ${WHATSAPP}.`,
+    answer: `Por nada! Se precisar, é só chamar.`,
   },
 ];
 
@@ -232,7 +232,7 @@ export function matchFaq(question: string): FaqAnswer | null {
   if (city && !asksPrice) {
     return {
       id: 'cidade-atendida',
-      answer: `Sim! ${city.name} está na nossa área de visitas, no ${city.region}. O Carlos atende as lojas da cidade e você também pode pedir orçamento pelo site ou pelo WhatsApp ${WHATSAPP}.`,
+      answer: `Sim! ${city.name} está na nossa área de visitas, no ${city.region}. Atendemos as lojas da cidade e você também pode pedir orçamento pelo site ou pelo WhatsApp ${WHATSAPP}.`,
       whatsapp: true,
     };
   }

@@ -100,17 +100,19 @@ function MagneticDockControl({
     rawY.set(0);
   };
 
+  // O nome do botão só aparece ao passar o mouse ou navegar pelo teclado.
+  // No toque não fica "preso" aberto nem preenchido.
   const showLabel =
-    hovered ||
+    (!isTouchPrimary && hovered) ||
     focused ||
-    active ||
     (isTouchPrimary && alwaysShowLabelOnTouch);
 
+  // Cor única em repouso; ao passar o mouse cada botão ganha a própria cor.
   const toneClasses = active
-    ? 'bg-white text-[#0D2534] shadow-[0_6px_18px_rgba(0,0,0,0.22)]'
+    ? 'bg-white/12 text-white'
     : variant === 'whatsapp'
-      ? 'bg-[#285E7B] text-white shadow-[0_6px_18px_rgba(40,94,123,0.34)] hover:bg-[#327396]'
-      : 'text-[#DCEBF4] hover:bg-white/12 hover:text-white';
+      ? 'text-[#DCEBF4] hover:bg-[#25D366] hover:text-white hover:shadow-[0_6px_18px_rgba(37,211,102,0.35)] focus-visible:bg-[#25D366] focus-visible:text-white'
+      : 'text-[#DCEBF4] hover:bg-[#285E7B] hover:text-white hover:shadow-[0_6px_18px_rgba(40,94,123,0.4)] focus-visible:bg-[#285E7B] focus-visible:text-white';
 
   const sharedClassName = `inline-flex h-11 min-w-[44px] items-center justify-center rounded-full px-3.5 text-xs font-bold whitespace-nowrap transition-colors duration-150 ${toneClasses}`;
 
@@ -150,7 +152,7 @@ function MagneticDockControl({
         onMouseEnter={() => setHovered(true)}
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
-        onFocus={() => setFocused(true)}
+        onFocus={(e) => setFocused(e.currentTarget.matches(':focus-visible'))}
         onBlur={() => setFocused(false)}
         aria-label={ariaLabel}
         className={sharedClassName}
@@ -174,7 +176,7 @@ function MagneticDockControl({
       onMouseEnter={() => setHovered(true)}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      onFocus={() => setFocused(true)}
+      onFocus={(e) => setFocused(e.currentTarget.matches(':focus-visible'))}
       onBlur={() => setFocused(false)}
       aria-expanded={active}
       aria-controls={controlsId}
@@ -237,6 +239,27 @@ export function CommercialChatWidget() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   // pulso no botão até a primeira abertura
   const [hasOpened, setHasOpened] = useState(false);
+  // no celular o chat abre como painel inferior, ocupando a largura toda
+  const [isPhone, setIsPhone] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(max-width: 639px)');
+    const sync = () => setIsPhone(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
+
+  // trava a rolagem da página atrás do painel no celular
+  useEffect(() => {
+    if (!chatOpen || !isPhone) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [chatOpen, isPhone]);
 
   const dockRef = useRef<HTMLDivElement | null>(null);
   const threadRef = useRef<HTMLDivElement | null>(null);
@@ -366,63 +389,72 @@ export function CommercialChatWidget() {
           data-testid="floating-contact-dock"
           className="pointer-events-auto flex flex-col items-end gap-3"
         >
+          {/* Fundo escuro atrás do painel (só no celular) */}
+          <AnimatePresence>
+            {chatOpen && isPhone && (
+              <motion.div
+                key="chat-backdrop"
+                aria-hidden="true"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.25 }}
+                onClick={() => setChatOpen(false)}
+                className="fixed inset-0 z-[60] bg-[#071722]/55 backdrop-blur-[2px]"
+              />
+            )}
+          </AnimatePresence>
+
           <AnimatePresence>
             {chatOpen && (
               <motion.section
                 key="chat-panel"
                 id="cluis-commercial-chat"
                 data-testid="commercial-chat-drawer"
+                role="dialog"
                 aria-label="Assistente Cluis"
-                initial={{ opacity: 0, y: 20, scale: 0.92, filter: 'blur(6px)' }}
-                animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
-                exit={{ opacity: 0, y: 14, scale: 0.94, filter: 'blur(4px)' }}
-                transition={FLUID_SPRING}
+                initial={isPhone ? { y: '100%' } : { opacity: 0, y: 16, scale: 0.96 }}
+                animate={isPhone ? { y: 0 } : { opacity: 1, y: 0, scale: 1 }}
+                exit={isPhone ? { y: '100%' } : { opacity: 0, y: 12, scale: 0.97 }}
+                transition={isPhone ? { type: 'spring', stiffness: 320, damping: 34 } : FLUID_SPRING}
+                drag={isPhone ? 'y' : false}
+                dragConstraints={{ top: 0, bottom: 0 }}
+                dragElastic={{ top: 0, bottom: 0.6 }}
+                onDragEnd={(_, info) => {
+                  if (info.offset.y > 120 || info.velocity.y > 600) setChatOpen(false);
+                }}
                 style={{ transformOrigin: 'bottom right' }}
-                className="flex h-[560px] max-h-[78dvh] w-[calc(100vw-1.5rem)] max-w-[392px] flex-col overflow-hidden rounded-[28px] bg-[#F3F8FC] shadow-[0_32px_80px_-12px_rgba(7,23,34,0.5),0_0_0_1px_rgba(13,37,52,0.08)]"
+                className="fixed inset-x-0 bottom-0 z-[61] flex h-[88dvh] w-full flex-col overflow-hidden rounded-t-[24px] bg-[#F3F8FC] shadow-[0_-20px_60px_rgba(7,23,34,0.35)] sm:static sm:z-auto sm:h-[560px] sm:max-h-[calc(100dvh-7rem)] sm:w-[380px] sm:rounded-[24px] sm:shadow-[0_28px_70px_-12px_rgba(7,23,34,0.45),0_0_0_1px_rgba(13,37,52,0.08)]"
               >
-                {/* Cabeçalho escuro no estilo do hero */}
-                <div className="relative overflow-hidden bg-[#071722] px-5 pt-4 pb-5 text-white">
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_90%_at_85%_0%,rgba(99,168,204,0.35),transparent_60%)]"
-                  />
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 opacity-[0.18] [background-image:var(--tex-curvas-escuro)] [background-size:520px]"
-                  />
-                  <div className="relative flex items-center justify-between gap-3">
+                {/* Cabeçalho */}
+                <div className="relative bg-[#0B2231] px-4 pt-3 pb-3.5 text-white sm:pt-3.5">
+                  {/* alça para arrastar e fechar (celular) */}
+                  <div aria-hidden="true" className="mx-auto mb-2.5 h-1 w-10 rounded-full bg-white/25 sm:hidden" />
+                  <div className="flex items-center justify-between gap-3">
                     <div className="flex min-w-0 items-center gap-3">
-                      <span className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white shadow-[0_8px_20px_rgba(0,0,0,0.3)]">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white p-1">
                         <img
                           src={MEDIA_ASSETS.logoCluis}
                           alt=""
-                          className="h-8 w-auto object-contain"
+                          className="h-full w-full object-contain"
                         />
-                        <span className="absolute -right-0.5 -bottom-0.5 h-3 w-3 rounded-full border-2 border-[#071722] bg-[#3DDC84]" />
                       </span>
                       <div className="min-w-0">
-                        <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#A8D1E7]">
-                          Atendimento Cluis
-                        </p>
-                        <h2 className="truncate font-display text-[17px] font-semibold leading-tight tracking-tight">
-                          Assistente
+                        <h2 className="truncate font-display text-[15.5px] font-semibold leading-tight tracking-tight">
+                          Assistente Cluis
                         </h2>
-                        <p className="mt-0.5 flex items-center gap-1.5 text-[11px] text-[#C3D9E6]">
-                          <span className="relative flex h-1.5 w-1.5">
-                            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#3DDC84] opacity-70" />
-                            <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#3DDC84]" />
-                          </span>
-                          Online, responde na hora
+                        <p className="mt-0.5 text-[11.5px] font-medium text-[#9FC3D8]">
+                          Online · responde na hora
                         </p>
                       </div>
                     </div>
-                    <div className="flex items-center gap-1">
+                    <div className="flex items-center gap-0.5">
                       <button
                         type="button"
                         onClick={handleReset}
                         title="Recomeçar conversa"
                         aria-label="Recomeçar conversa"
-                        className="inline-flex h-9 w-9 items-center justify-center rounded-full text-[#C2D4DF] transition-colors hover:bg-white/12 hover:text-white"
+                        className="inline-flex h-9 w-9 items-center justify-center rounded-full text-[#9FB8C8] transition-colors hover:bg-white/10 hover:text-white"
                       >
                         <RotateCcw className="h-4 w-4" aria-hidden="true" />
                       </button>
@@ -430,7 +462,7 @@ export function CommercialChatWidget() {
                         type="button"
                         onClick={() => setChatOpen(false)}
                         aria-label="Fechar assistente"
-                        className="inline-flex h-9 w-9 items-center justify-center rounded-full text-[#C2D4DF] transition-colors hover:bg-white/12 hover:text-white"
+                        className="inline-flex h-9 w-9 items-center justify-center rounded-full text-[#9FB8C8] transition-colors hover:bg-white/10 hover:text-white"
                       >
                         <X className="h-4.5 w-4.5" aria-hidden="true" />
                       </button>
@@ -442,7 +474,7 @@ export function CommercialChatWidget() {
                 <div
                   ref={threadRef}
                   data-testid="chat-thread"
-                  className="relative -mt-3 flex-1 space-y-3 overflow-y-auto rounded-t-[22px] bg-[#F3F8FC] px-4 pt-5 pb-4"
+                  className="flex-1 space-y-3 overflow-y-auto overscroll-contain bg-[#F3F8FC] px-4 pt-4 pb-4"
                 >
                   {messages.map((msg) => {
                     const isUser = msg.role === 'user';
@@ -472,7 +504,7 @@ export function CommercialChatWidget() {
                             className="mt-2 inline-flex items-center gap-2 rounded-full bg-[#0D2534] px-3.5 py-2 text-xs font-semibold text-white shadow-[0_6px_16px_-4px_rgba(11,34,49,0.4)] transition-colors hover:bg-[#285E7B]"
                           >
                             <WhatsAppBubbleSvg className="h-3.5 w-3.5 shrink-0 text-[#A8D1E7]" />
-                            Falar com o Carlos no WhatsApp
+                            Chamar no WhatsApp
                           </a>
                         )}
                       </motion.div>
@@ -541,7 +573,7 @@ export function CommercialChatWidget() {
                 {/* Campo de mensagem */}
                 <form
                   onSubmit={handleSubmit}
-                  className="border-t border-[#0D2534]/[0.07] bg-white px-3.5 pt-3 pb-3"
+                  className="border-t border-[#0D2534]/[0.07] bg-white px-3.5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
                 >
                   <div className="flex items-center gap-2 rounded-full border border-[#C6D5E0] bg-[#F4F8FB] p-1 pl-4 transition-colors focus-within:border-[#285E7B] focus-within:bg-white">
                     <input
@@ -567,7 +599,7 @@ export function CommercialChatWidget() {
                     </motion.button>
                   </div>
                   <p className="mt-2 text-center text-[10.5px] text-[#6B7E8A]">
-                    Respostas automáticas. Preço e prazo, só com o Carlos.
+                    Respostas automáticas. Preço e prazo, pelo orçamento ou WhatsApp.
                   </p>
                 </form>
               </motion.section>
@@ -582,7 +614,7 @@ export function CommercialChatWidget() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             whileHover={{ y: -2 }}
             transition={{ duration: 0.4, ease: FLUID_EASE, delay: 0.6 }}
-            className="flex max-w-[calc(100vw-1.5rem)] items-center gap-1.5 rounded-full border border-white/22 bg-[#071722]/95 p-1.5 shadow-[0_18px_44px_rgba(7,23,34,0.48),inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-xl"
+            className={`${chatOpen && isPhone ? 'hidden' : 'flex'} max-w-[calc(100vw-1.5rem)] items-center gap-1.5 rounded-full border border-white/22 bg-[#071722]/95 p-1.5 shadow-[0_18px_44px_rgba(7,23,34,0.48),inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-xl`}
           >
             <span className="relative inline-flex">
               {!hasOpened && !chatOpen && (
@@ -604,7 +636,6 @@ export function CommercialChatWidget() {
                 }
                 label="Tirar dúvidas"
                 active={chatOpen}
-                alwaysShowLabelOnTouch
                 controlsId="cluis-commercial-chat"
                 ariaLabel={chatOpen ? 'Fechar assistente Cluis' : 'Abrir assistente Cluis'}
                 variant="secondary"
