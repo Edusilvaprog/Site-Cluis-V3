@@ -118,10 +118,10 @@ export function TopBar() {
     <>
       <header
         data-testid="site-topbar"
-        className={`sticky top-0 z-40 w-full border-b backdrop-blur-xl transition-[background-color,box-shadow,border-color] duration-200 ${
+        className={`sticky top-0 z-40 w-full border-b backdrop-blur-md transition-[background-color,box-shadow,border-color] duration-200 ${
           scrolled
-            ? 'border-[#0D2534]/12 bg-white/92 shadow-[0_14px_34px_-12px_rgba(7,23,34,0.16)]'
-            : 'border-[#0D2534]/[0.09] bg-[#F3F8FC]/94 shadow-[0_1px_0_rgba(7,23,34,0.03)]'
+            ? 'border-[#0D2534]/12 bg-white/95 shadow-[0_14px_34px_-12px_rgba(7,23,34,0.16)]'
+            : 'border-[#0D2534]/[0.09] bg-[#F3F8FC]/96 shadow-[0_1px_0_rgba(7,23,34,0.03)]'
         }`}
       >
         <div className="mx-auto flex h-[60px] max-w-[1376px] items-center justify-between gap-4 px-4 sm:h-[72px] sm:gap-6 sm:px-6 lg:grid lg:h-[80px] lg:grid-cols-[1fr_auto_1fr] lg:px-8">

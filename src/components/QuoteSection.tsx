@@ -454,12 +454,11 @@ export function QuoteSection({
               Orçamento
             </p>
             <h2 className="mt-1.5 font-display text-2xl font-bold tracking-[-0.03em] text-[#0D2534] sm:text-3xl lg:text-[34px]">
-              Peça seu orçamento.
+              Seu pedido em três passos.
             </h2>
             <p className="mt-2 max-w-[60ch] text-sm leading-relaxed text-[#425663] sm:text-[15.5px]">
-              Marque as fábricas e os produtos que procura, preencha os dados da
-              empresa e envie pelo WhatsApp. Respondemos com preço e condições de
-              cada fábrica.
+              Marque as fábricas e os produtos, informe os dados da empresa e envie
+              pelo WhatsApp. A resposta vem com preço e condições de cada fábrica.
             </p>
           </div>
         </BlurReveal>
@@ -576,7 +575,7 @@ export function QuoteSection({
                         whileTap={{ scale: 0.98 }}
                         transition={TACTILE_SPRING}
                         onClick={() => handleToggleBrand(brand.id)}
-                        className={`group relative flex min-h-[104px] w-full min-w-0 flex-col items-center justify-center gap-2 rounded-2xl border-2 px-3 pt-8 pb-3.5 text-center transition-all duration-150 sm:min-h-[96px] sm:px-3.5 sm:py-3.5 ${
+                        className={`group relative flex min-h-[84px] w-full min-w-0 flex-col items-center justify-center rounded-2xl border-2 px-4 py-5 text-center transition-all duration-150 ${
                           active
                             ? 'border-[#0D2534] bg-[#EBF4FA] text-[#0D2534] ring-2 ring-[#0D2534]/12 shadow-[0_12px_26px_-8px_rgba(13,37,52,0.18)]'
                             : 'border-[#CFDDE7] bg-white text-[#102A3A] shadow-[0_2px_8px_rgba(13,37,52,0.04)] hover:border-[#285E7B] hover:bg-[#F5FAFD]'
@@ -593,22 +592,16 @@ export function QuoteSection({
                           {active && <CheckDrawSvg className="h-3 w-3" />}
                         </span>
 
-                        <div className="flex h-9 w-full min-w-0 items-center justify-center">
+                        {/* logo em uma cor só, nas cores do site, sem fundo */}
+                        <div className="flex h-10 w-full min-w-0 items-center justify-center">
                           <BrandLogo
                             brand={brand}
-                            size="sm"
+                            size="md"
+                            tone={active ? 'navy' : 'muted'}
                             decorative
-                            className={active ? '' : 'opacity-85 group-hover:opacity-100'}
+                            className="group-hover:!bg-[#0D2534]"
                           />
                         </div>
-
-                        <span
-                          className={`max-w-full text-[11.5px] font-semibold leading-snug ${
-                            active ? 'text-[#16394E]' : 'text-[#546B7A]'
-                          }`}
-                        >
-                          {brand.specialty}
-                        </span>
                       </motion.button>
                     </MobileScrollStaggerItem>
                   );
@@ -1055,16 +1048,10 @@ export function QuoteSection({
                 {selectedBrandObjects.length > 0 ? (
                   <div
                     data-testid="quote-summary-brand-logos"
-                    className="mt-2.5 flex flex-wrap gap-2"
+                    className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-3"
                   >
                     {selectedBrandObjects.map((brand) => (
-                      <div
-                        key={brand.id}
-                        title={brand.name}
-                        className="flex h-12 min-w-[calc(50%-4px)] flex-1 items-center justify-center rounded-xl bg-white px-3 shadow-[0_2px_8px_rgba(0,0,0,0.18)]"
-                      >
-                        <BrandLogo brand={brand} size="xs" />
-                      </div>
+                      <BrandLogo key={brand.id} brand={brand} size="xs" tone="white" />
                     ))}
                   </div>
                 ) : (

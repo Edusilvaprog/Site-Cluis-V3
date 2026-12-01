@@ -181,7 +181,7 @@ export function HeroShowcase({ mouseX, mouseY, reduceMotion }: HeroShowcaseProps
                     draggable={false}
                     fetchPriority={index === 0 ? 'high' : 'auto'}
                     loading="eager"
-                    className="h-auto w-auto object-contain [filter:drop-shadow(0_26px_28px_rgba(2,10,18,0.55))_drop-shadow(0_4px_8px_rgba(2,10,18,0.35))]"
+                    className="h-auto w-auto object-contain [filter:drop-shadow(0_22px_24px_rgba(2,10,18,0.5))]"
                     style={{ maxWidth: `${product.fit * 100}%`, maxHeight: `${product.fit * 100}%` }}
                   />
                 </div>

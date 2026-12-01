@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import {
   motion,
   useMotionValue,
@@ -9,16 +10,19 @@ import { BlurReveal, CountUpMetric, SectionReveal } from './FluidMotion';
 import { TACTILE_SPRING } from './MotionPrimitives';
 import { HeroShowcase } from './HeroShowcase';
 import { HeroBackdrop } from './HeroBackdrop';
+import { usePauseOffscreen } from '../hooks/usePauseOffscreen';
 
 const HERO_STATS = [
   { target: 15, suffix: '+', label: 'Anos de estrada na região' },
   { target: 4, suffix: '', label: 'Fábricas representadas' },
   { target: 32, suffix: '', label: 'Municípios atendidos' },
-  { target: 100, suffix: '%', label: 'Faturamento direto no CNPJ' },
+  { target: 100, suffix: '%', label: 'Notas emitidas pela fábrica' },
 ];
 
 export function HeroSection() {
   const reduceMotion = useReducedMotion() ?? false;
+  const sectionRef = useRef<HTMLElement | null>(null);
+  usePauseOffscreen(sectionRef);
 
   // Posição do mouse suavizada (só em mouse, não em toque)
   const pointerX = useMotionValue(0);
@@ -52,6 +56,7 @@ export function HeroSection() {
 
   return (
     <section
+      ref={sectionRef}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
       id="inicio"
@@ -80,9 +85,9 @@ export function HeroSection() {
 
           <BlurReveal delay={0.06}>
             <p className="mt-4 max-w-[48ch] text-[14.5px] leading-[1.68] text-[#DFECF4] sm:mt-5 sm:text-[16px] lg:text-[17px]">
-              Representante da Roma Pincéis, Soprano, Carbografite e Pabovi para
-              empresas com CNPJ ativo. Visitamos lojas na Baixada Santista e no
-              Vale do Ribeira e atendemos outras cidades pelo WhatsApp.
+              Roma Pincéis, Soprano, Carbografite e Pabovi para lojas com CNPJ
+              ativo. Visitamos o balcão na Baixada Santista e no Vale do Ribeira;
+              nas outras cidades, o atendimento é pelo WhatsApp.
             </p>
           </BlurReveal>
 

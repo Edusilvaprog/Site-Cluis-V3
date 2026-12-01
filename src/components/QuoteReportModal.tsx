@@ -213,14 +213,9 @@ export function QuoteReportModal({
                     <div
                       key={brand.id}
                       data-testid={`report-brand-logo-${brand.id}`}
-                      className="flex flex-col items-center gap-2 rounded-xl border border-[#DCE7F0] px-3 py-4 text-center"
+                      className="flex h-16 items-center justify-center rounded-xl bg-[#F3F8FC] px-3"
                     >
-                      <div className="flex h-10 items-center justify-center">
-                        <BrandLogo brand={brand} size="sm" />
-                      </div>
-                      <p className="text-[12.5px] text-[#5E7382]">
-                        {brand.specialty}
-                      </p>
+                      <BrandLogo brand={brand} size="sm" tone="navy" />
                     </div>
                   ))}
                 </div>

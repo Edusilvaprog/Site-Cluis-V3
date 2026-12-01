@@ -48,14 +48,13 @@ export function BrandsSection({ onExploreBrandInCarousel }: BrandsSectionProps) 
       <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-10">
         <BlurReveal>
           <p className="font-mono text-xs font-semibold tracking-[0.08em] uppercase text-[#285E7B]">
-            Fábricas e catálogos
+            Quem fabrica
           </p>
           <h2 className="mt-1.5 font-display text-2xl font-bold tracking-[-0.03em] text-[#0D2534] sm:text-3xl lg:text-[34px]">
-            As fábricas que levamos para a sua loja.
+            Quatro indústrias, cada uma com a sua especialidade.
           </h2>
           <p className="mt-2 max-w-[60ch] text-sm leading-relaxed text-[#425663] sm:text-[15.5px]">
-            Veja a história e os catálogos de cada fábrica. Todo pedido é faturado
-            direto no CNPJ da sua loja.
+            História, especialidade e catálogo em PDF de cada uma.
           </p>
         </BlurReveal>
 

@@ -366,10 +366,10 @@ export function ProductCarouselSection({
           <div className="min-w-0 max-w-[560px] flex-1">
             <BlurReveal>
               <p className="font-mono text-xs font-semibold tracking-[0.08em] uppercase text-[#285E7B]">
-                Linhas representadas
+                16 linhas, 4 fábricas
               </p>
               <h2 className="mt-1.5 text-balance font-display text-2xl font-bold tracking-[-0.03em] text-[#0D2534] sm:text-3xl lg:text-[35px]">
-                Conheça os produtos de cada fábrica.
+                O que dá para pedir de cada fábrica.
               </h2>
             </BlurReveal>
 

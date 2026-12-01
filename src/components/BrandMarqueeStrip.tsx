@@ -1,4 +1,6 @@
+import { useRef } from 'react';
 import { BRANDS, type BrandId } from '../data/cluisData';
+import { usePauseOffscreen } from '../hooks/usePauseOffscreen';
 import { scrollToSectionId } from '../hooks/useSmoothScroll';
 import { BrandLogo } from './BrandLogo';
 
@@ -15,6 +17,8 @@ const MARQUEE_SEQUENCE = Array.from(
  * separados por divisórias finas.
  */
 export function BrandMarqueeStrip() {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  usePauseOffscreen(sectionRef);
   const handleBrandClick = (
     event: React.MouseEvent<HTMLAnchorElement>,
     brandId: BrandId,
@@ -47,6 +51,7 @@ export function BrandMarqueeStrip() {
 
   return (
     <section
+      ref={sectionRef}
       aria-label="Fábricas representadas"
       data-testid="brand-marquee-strip"
       className="brand-carousel w-full"

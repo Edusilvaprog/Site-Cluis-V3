@@ -95,11 +95,11 @@ export function RegionMapSection() {
               Área de atuação
             </p>
             <h2 className="mt-1.5 font-display text-2xl font-bold tracking-[-0.025em] text-white sm:text-3xl lg:text-[34px]">
-              Visitas presenciais na Baixada Santista e no Vale do Ribeira.
+              32 cidades na rota de visitas.
             </h2>
             <p className="mt-1.5 max-w-[56ch] text-xs leading-relaxed text-[#B6D0DF] sm:text-sm">
-              É a nossa rota de visitas. Empresas com CNPJ ativo de outras
-              cidades também podem pedir orçamento pelo site ou pelo WhatsApp.
+              Toda a Baixada Santista e o Vale do Ribeira. De outras cidades, o
+              pedido chega pelo site ou pelo WhatsApp.
             </p>
           </BlurReveal>
 

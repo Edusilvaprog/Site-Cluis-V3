@@ -51,7 +51,7 @@ export function FaqAndContactSection() {
           <div className="mx-auto max-w-[660px] text-center">
             <BlurReveal>
               <p className="font-mono text-xs font-semibold tracking-[0.08em] uppercase text-[#285E7B]">
-                Dúvidas frequentes
+                Antes do primeiro pedido
               </p>
               <h2 className="mt-2 font-display text-2xl font-bold tracking-[-0.03em] text-[#0D2534] sm:text-3xl lg:text-[36px]">
                 Como funciona comprar com a Cluis.

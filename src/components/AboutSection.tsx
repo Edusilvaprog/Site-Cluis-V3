@@ -12,12 +12,12 @@ const ABOUT_PILLARS = [
   },
   {
     icon: MapPinned,
-    title: 'Cobertura em 32 municípios',
-    body: 'Toda a Baixada Santista e o Vale do Ribeira, cidade por cidade. Conhecemos o que cada praça compra.',
+    title: 'Conhece a região',
+    body: 'Anos de rota pela Baixada e pelo Vale do Ribeira mostram o que cada praça compra e o que gira no balcão.',
   },
   {
     icon: Factory,
-    title: 'Faturamento direto da fábrica',
+    title: 'Sem intermediário',
     body: 'A nota fiscal e os boletos saem da própria fábrica, no CNPJ da sua loja, sem intermediário.',
   },
 ];
@@ -43,7 +43,7 @@ export function AboutSection() {
                 Quem somos
               </p>
               <h2 className="mt-1.5 font-display text-2xl font-bold tracking-[-0.03em] text-[#0D2534] sm:text-3xl lg:text-[34px]">
-                Representante na região, pedido direto com a fábrica.
+                Quem cuida do seu pedido.
               </h2>
             </BlurReveal>
 
@@ -55,10 +55,9 @@ export function AboutSection() {
                 conhece os lojistas da região e acompanha cada pedido de perto.
               </p>
               <p>
-                Representamos a Roma Pincéis, a Soprano, a Carbografite e a Pabovi.
-                Visitamos lojas na Baixada Santista e no Vale do Ribeira e atendemos
-                empresas com CNPJ ativo de todo o Brasil, do orçamento até a chegada
-                da mercadoria.
+                Representamos a Roma Pincéis, a Soprano, a Carbografite e a Pabovi e
+                acompanhamos cada pedido do orçamento até a mercadoria chegar na
+                loja.
               </p>
             </div>
           </div>

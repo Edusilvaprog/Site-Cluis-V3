@@ -13,8 +13,10 @@ interface HeroBackdropProps {
  * técnica, curvas de nível da marca, luz que segue o mouse e grão de filme.
  */
 export function HeroBackdrop({ lightX, lightY, reduceMotion }: HeroBackdropProps) {
-  const left = useTransform(lightX, (v) => `${v * 100}%`);
-  const top = useTransform(lightY, (v) => `${v * 100}%`);
+  // A luz anda por transform (sem recalcular o layout): a camada tem o dobro
+  // do tamanho do hero, com a luz no centro, e é deslocada pela metade.
+  const x = useTransform(lightX, (v) => `${(v - 1) * 50}%`);
+  const y = useTransform(lightY, (v) => `${(v - 1) * 50}%`);
 
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
@@ -38,8 +40,8 @@ export function HeroBackdrop({ lightX, lightY, reduceMotion }: HeroBackdropProps
       {/* Luz que segue o mouse */}
       {!reduceMotion && (
         <motion.div
-          className="absolute h-[560px] w-[560px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(120,190,230,0.16),transparent)]"
-          style={{ left, top }}
+          className="absolute top-0 left-0 h-[200%] w-[200%] bg-[radial-gradient(280px_circle_at_50%_50%,rgba(120,190,230,0.16),transparent)] will-change-transform"
+          style={{ x, y }}
         />
       )}
 
