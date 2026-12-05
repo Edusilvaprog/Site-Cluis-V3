@@ -55,7 +55,7 @@ export function AboutSection() {
                 conhece os lojistas da região e acompanha cada pedido de perto.
               </p>
               <p>
-                Representamos a Roma Pincéis, a Soprano, a Carbografite e a Pabovi e
+                Representamos a Roma Pincéis, a Soprano e a Carbografite e
                 acompanhamos cada pedido do orçamento até a mercadoria chegar na
                 loja.
               </p>

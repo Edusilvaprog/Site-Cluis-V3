@@ -55,8 +55,6 @@ import {
 } from './CluisIcons';
 import {
   BlurReveal,
-  MobileScrollStaggerGroup,
-  MobileScrollStaggerItem,
   SectionReveal,
   SpotlightSurface,
 } from './FluidMotion';
@@ -81,8 +79,8 @@ const QUICK_LINE_DEFAULT_IDS = [
   'soprano-eletricos',
   'carbografite-epis',
   'carbografite-ferramentas',
-  'pabovi-jardim',
-  'pabovi-construcao',
+  'soprano-interruptores',
+  'carbografite-solda',
 ];
 
 interface LookupFeedback {
@@ -551,20 +549,17 @@ export function QuoteSection({
                 </p>
               )}
 
-              <MobileScrollStaggerGroup
-                totalItems={BRANDS.length}
+              <div
                 role="group"
                 aria-label="Seleção de fábricas para orçamento"
                 data-testid="quote-factory-checklist"
-                className="mt-3.5 flex flex-wrap gap-3 sm:gap-4 md:grid md:grid-cols-2 xl:grid-cols-4 lg:gap-5"
+                className="mt-3.5 grid grid-cols-3 gap-2 sm:gap-3 lg:gap-4"
               >
-                {BRANDS.map((brand, idx) => {
+                {BRANDS.map((brand) => {
                   const active = draft.selectedBrands.includes(brand.id);
                   return (
-                    <MobileScrollStaggerItem
-                      key={brand.id}
-                      index={idx}
-                      className="flex min-w-0 flex-[1_1_132px] md:flex-none"
+                    <div key={brand.id}
+                      className="flex min-w-0"
                     >
                       <motion.button
                         type="button"
@@ -575,7 +570,7 @@ export function QuoteSection({
                         whileTap={{ scale: 0.98 }}
                         transition={TACTILE_SPRING}
                         onClick={() => handleToggleBrand(brand.id)}
-                        className={`group relative flex min-h-[84px] w-full min-w-0 flex-col items-center justify-center rounded-2xl border-2 px-4 py-5 text-center transition-all duration-150 ${
+                        className={`group relative flex min-h-[72px] w-full min-w-0 flex-col items-center justify-center rounded-2xl border-2 px-2 py-4 sm:min-h-[84px] sm:px-4 sm:py-5 text-center transition-all duration-150 ${
                           active
                             ? 'border-[#0D2534] bg-[#EBF4FA] text-[#0D2534] ring-2 ring-[#0D2534]/12 shadow-[0_12px_26px_-8px_rgba(13,37,52,0.18)]'
                             : 'border-[#CFDDE7] bg-white text-[#102A3A] shadow-[0_2px_8px_rgba(13,37,52,0.04)] hover:border-[#285E7B] hover:bg-[#F5FAFD]'
@@ -583,7 +578,7 @@ export function QuoteSection({
                       >
                         <span
                           aria-hidden="true"
-                          className={`absolute top-2.5 right-2.5 flex h-5 w-5 items-center justify-center rounded-full border transition-colors ${
+                          className={`absolute top-1.5 right-1.5 flex h-4 w-4 sm:top-2.5 sm:right-2.5 sm:h-5 sm:w-5 items-center justify-center rounded-full border transition-colors ${
                             active
                               ? 'border-[#0D2534] bg-[#0D2534] text-white'
                               : 'border-[#B6C9D6] bg-[#F4F8FB] group-hover:border-[#285E7B]'
@@ -593,7 +588,7 @@ export function QuoteSection({
                         </span>
 
                         {/* logo em uma cor só, nas cores do site, sem fundo */}
-                        <div className="flex h-10 w-full min-w-0 items-center justify-center">
+                        <div className="flex h-10 w-full min-w-0 items-center justify-center px-1">
                           <BrandLogo
                             brand={brand}
                             size="md"
@@ -603,10 +598,10 @@ export function QuoteSection({
                           />
                         </div>
                       </motion.button>
-                    </MobileScrollStaggerItem>
+                    </div>
                   );
                 })}
-              </MobileScrollStaggerGroup>
+              </div>
             </div>
 
             {/* Step 2: Clean Product & Line Selection — Sends Items Straight to Right Summary */}

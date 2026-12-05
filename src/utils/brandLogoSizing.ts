@@ -11,19 +11,17 @@ export const LOGO_RATIO: Record<BrandId, number> = {
   roma: 241.5 / 57, // 4,24 : 1
   soprano: 352 / 50, // 7,04 : 1
   carbografite: 650 / 108, // 6,02 : 1
-  pabovi: 388 / 79, // 4,91 : 1
 };
 
 /**
  * Ajuste ótico: a Roma tem letras grossas que ocupam a caixa toda e fica maior
- * à vista; a Carbografite e a Pabovi têm letras menores ao lado do símbolo e
+ * à vista; a Carbografite tem letras menores ao lado do símbolo e
  * precisam de mais área para parecerem do mesmo tamanho.
  */
 const OPTICAL_WEIGHT: Record<BrandId, number> = {
   roma: 0.78,
   soprano: 1,
   carbografite: 1.3,
-  pabovi: 1.2,
 };
 
 export function getBrandLogoBox(

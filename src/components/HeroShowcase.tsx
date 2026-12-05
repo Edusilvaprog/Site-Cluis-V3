@@ -37,13 +37,6 @@ const PRODUCTS: ShowcaseProduct[] = [
     fit: 0.78,
   },
   {
-    src: '/assets/cluis/recortes/pabovi-mangueira-trancada.webp',
-    name: 'Mangueira Trançada Ouro Antitorção',
-    brand: 'Pabovi',
-    model: 'Linha Jardim',
-    fit: 1,
-  },
-  {
     src: '/assets/cluis/recortes/soprano-disjuntor-c40.webp',
     name: 'Minidisjuntor Bipolar C40',
     brand: 'Soprano',

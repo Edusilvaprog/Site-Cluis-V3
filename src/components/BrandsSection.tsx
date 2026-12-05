@@ -51,7 +51,7 @@ export function BrandsSection({ onExploreBrandInCarousel }: BrandsSectionProps) 
             Quem fabrica
           </p>
           <h2 className="mt-1.5 font-display text-2xl font-bold tracking-[-0.03em] text-[#0D2534] sm:text-3xl lg:text-[34px]">
-            Quatro indústrias, cada uma com a sua especialidade.
+            Três indústrias, cada uma com a sua especialidade.
           </h2>
           <p className="mt-2 max-w-[60ch] text-sm leading-relaxed text-[#425663] sm:text-[15.5px]">
             História, especialidade e catálogo em PDF de cada uma.

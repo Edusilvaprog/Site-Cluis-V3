@@ -614,7 +614,7 @@ export function CommercialChatWidget() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             whileHover={{ y: -2 }}
             transition={{ duration: 0.4, ease: FLUID_EASE, delay: 0.6 }}
-            className={`${chatOpen && isPhone ? 'hidden' : 'flex'} max-w-[calc(100vw-1.5rem)] items-center gap-1.5 rounded-full border border-white/22 bg-[#071722]/95 p-1.5 shadow-[0_18px_44px_rgba(7,23,34,0.48),inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-xl`}
+            className={`${chatOpen && isPhone ? 'hidden' : 'flex'} max-w-[calc(100vw-1.5rem)] items-center gap-1.5 rounded-full border border-white/22 bg-[#071722]/95 p-1.5 shadow-[0_18px_44px_rgba(7,23,34,0.48),inset_0_1px_0_rgba(255,255,255,0.12)]`}
           >
             <span className="relative inline-flex">
               {!hasOpened && !chatOpen && (

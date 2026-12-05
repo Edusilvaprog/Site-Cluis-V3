@@ -314,7 +314,7 @@ export function FaqAndContactSection() {
                 Cluis Representações
               </h3>
               <p className="mt-2.5 max-w-md text-sm leading-relaxed text-[#BED4E1]">
-                Representante da Roma Pincéis, Soprano, Carbografite e Pabovi em
+                Representante da Roma Pincéis, Soprano e Carbografite em
                 Praia Grande, com visitas na Baixada Santista e no Vale do Ribeira.
               </p>
 

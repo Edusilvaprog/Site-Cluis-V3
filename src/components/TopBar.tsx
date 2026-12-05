@@ -50,18 +50,33 @@ export function TopBar() {
     let frame = 0;
     const ids = NAV_LINKS.map((l) => l.id);
 
+    // Posições medidas só quando o layout muda (não a cada quadro da rolagem):
+    // ler o layout durante o scroll força o navegador a recalcular a página.
+    let tops: number[] = [];
+    let links: { left: number; width: number }[] = [];
+    let viewH = window.innerHeight;
+    let pageH = document.documentElement.scrollHeight;
+    const measure = () => {
+      const y = window.scrollY;
+      tops = ids.map((id) => {
+        const el = document.getElementById(id);
+        return el ? el.getBoundingClientRect().top + y : Number.POSITIVE_INFINITY;
+      });
+      links = ids.map((id) => {
+        const el = linkRefs.current[id];
+        return { left: el?.offsetLeft ?? 0, width: el?.offsetWidth ?? 0 };
+      });
+      viewH = window.innerHeight;
+      pageH = document.documentElement.scrollHeight;
+    };
+
     const update = () => {
       frame = 0;
       const y = window.scrollY;
       setScrolled(y > 20);
 
-      const tops = ids.map((id) => {
-        const el = document.getElementById(id);
-        return el ? el.getBoundingClientRect().top + y : Number.POSITIVE_INFINITY;
-      });
-      const line = y + window.innerHeight * 0.38;
-      const atBottom =
-        y + window.innerHeight >= document.documentElement.scrollHeight - 4;
+      const line = y + viewH * 0.38;
+      const atBottom = y + viewH >= pageH - 4;
 
       let progress = 0;
       let visible = 1;
@@ -87,11 +102,11 @@ export function TopBar() {
       const a = Math.floor(progress);
       const b = Math.min(ids.length - 1, a + 1);
       const f = progress - a;
-      const elA = linkRefs.current[ids[a]];
-      const elB = linkRefs.current[ids[b]];
-      if (elA && elB && elA.offsetWidth > 0) {
-        pillX.set(elA.offsetLeft + (elB.offsetLeft - elA.offsetLeft) * f);
-        pillW.set(elA.offsetWidth + (elB.offsetWidth - elA.offsetWidth) * f);
+      const la = links[a];
+      const lb = links[b];
+      if (la && lb && la.width > 0) {
+        pillX.set(la.left + (lb.left - la.left) * f);
+        pillW.set(la.width + (lb.width - la.width) * f);
       }
       pillOpacity.set(visible);
       setActiveSection(visible > 0.5 ? ids[Math.round(progress)] : '');
@@ -100,16 +115,26 @@ export function TopBar() {
     const onScroll = () => {
       if (!frame) frame = window.requestAnimationFrame(update);
     };
+    const onLayout = () => {
+      measure();
+      onScroll();
+    };
+    measure();
     update();
     // primeira posição sem animar a pílula vindo da esquerda
     smoothX.jump(pillX.get());
     smoothW.jump(pillW.get());
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
-    document.fonts?.ready.then(onScroll).catch(() => undefined);
+    window.addEventListener('resize', onLayout);
+    document.fonts?.ready.then(onLayout).catch(() => undefined);
+    // seções que mudam de altura (imagens carregando, abas, catálogos abertos)
+    const ro =
+      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(onLayout) : null;
+    ro?.observe(document.body);
     return () => {
+      ro?.disconnect();
       window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
+      window.removeEventListener('resize', onLayout);
       if (frame) window.cancelAnimationFrame(frame);
     };
   }, [pillX, pillW, pillOpacity, smoothX, smoothW]);
@@ -118,10 +143,10 @@ export function TopBar() {
     <>
       <header
         data-testid="site-topbar"
-        className={`sticky top-0 z-40 w-full border-b backdrop-blur-md transition-[background-color,box-shadow,border-color] duration-200 ${
+        className={`sticky top-0 z-40 w-full border-b transition-[background-color,box-shadow,border-color] duration-200 ${
           scrolled
-            ? 'border-[#0D2534]/12 bg-white/95 shadow-[0_14px_34px_-12px_rgba(7,23,34,0.16)]'
-            : 'border-[#0D2534]/[0.09] bg-[#F3F8FC]/96 shadow-[0_1px_0_rgba(7,23,34,0.03)]'
+            ? 'border-[#0D2534]/12 bg-white shadow-[0_14px_34px_-12px_rgba(7,23,34,0.16)]'
+            : 'border-[#0D2534]/[0.09] bg-[#F3F8FC] shadow-[0_1px_0_rgba(7,23,34,0.03)]'
         }`}
       >
         <div className="mx-auto flex h-[60px] max-w-[1376px] items-center justify-between gap-4 px-4 sm:h-[72px] sm:gap-6 sm:px-6 lg:grid lg:h-[80px] lg:grid-cols-[1fr_auto_1fr] lg:px-8">

@@ -14,7 +14,7 @@ import { usePauseOffscreen } from '../hooks/usePauseOffscreen';
 
 const HERO_STATS = [
   { target: 15, suffix: '+', label: 'Anos de estrada na região' },
-  { target: 4, suffix: '', label: 'Fábricas representadas' },
+  { target: 3, suffix: '', label: 'Fábricas representadas' },
   { target: 32, suffix: '', label: 'Municípios atendidos' },
   { target: 100, suffix: '%', label: 'Notas emitidas pela fábrica' },
 ];
@@ -85,7 +85,7 @@ export function HeroSection() {
 
           <BlurReveal delay={0.06}>
             <p className="mt-4 max-w-[48ch] text-[14.5px] leading-[1.68] text-[#DFECF4] sm:mt-5 sm:text-[16px] lg:text-[17px]">
-              Roma Pincéis, Soprano, Carbografite e Pabovi para lojas com CNPJ
+              Roma Pincéis, Soprano e Carbografite para lojas com CNPJ
               ativo. Visitamos o balcão na Baixada Santista e no Vale do Ribeira;
               nas outras cidades, o atendimento é pelo WhatsApp.
             </p>

@@ -13,7 +13,7 @@ test('botões de pergunta rápida caem na resposta certa', () => {
 
 test('assuntos sensíveis vencem o nome do produto', () => {
   assert.equal(id('Quanto custa o rolo de lã 23 cm?'), 'preco');
-  assert.equal(id('Qual o prazo de entrega da mangueira?'), 'prazo');
+  assert.equal(id('Qual o prazo de entrega da fechadura?'), 'prazo');
   assert.equal(id('Posso comprar sendo pessoa física?'), 'pessoa-fisica');
   assert.equal(id('Tem fechadura que não enferruja no litoral?'), 'maresia');
   assert.equal(id('Quem emite a nota fiscal?'), 'nota-fiscal');
@@ -26,7 +26,6 @@ test('produtos de cada fábrica', () => {
   assert.equal(id('vocês tem trincha?'), 'roma');
   assert.equal(id('tem disjuntor bipolar?'), 'soprano');
   assert.equal(id('vende luva de EPI?'), 'carbografite');
-  assert.equal(id('tem eletroduto corrugado?'), 'pabovi');
 });
 
 test('cidade atendida citada pelo nome', () => {

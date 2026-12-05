@@ -78,7 +78,6 @@ export const STANDARDIZED_BRAND_LOGO_PDF_BOX: Record<
   roma: pdfLogoBox('roma'),
   soprano: pdfLogoBox('soprano'),
   carbografite: pdfLogoBox('carbografite'),
-  pabovi: pdfLogoBox('pabovi'),
 };
 
 function normalizeLabel(value: string): string {
@@ -107,8 +106,6 @@ export function resolveSelectedBrandIds(brandLabels: string[]): BrandId[] {
       matched = 'soprano';
     } else if (normalized.includes('carbografite')) {
       matched = 'carbografite';
-    } else if (normalized.includes('pabovi')) {
-      matched = 'pabovi';
     }
 
     if (matched && !seen.has(matched)) {

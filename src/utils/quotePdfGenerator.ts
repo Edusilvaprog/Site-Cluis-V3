@@ -20,7 +20,6 @@ const BRAND_LOGO_MAP: Record<BrandId, string> = {
   roma: MEDIA_ASSETS.logoRoma,
   soprano: MEDIA_ASSETS.logoSoprano,
   carbografite: MEDIA_ASSETS.logoCarbografite,
-  pabovi: MEDIA_ASSETS.logoPabovi,
 };
 
 const pngLogoCache = new Map<string, Promise<PdfLoadedImageAsset | null>>();

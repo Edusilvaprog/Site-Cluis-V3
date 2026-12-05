@@ -1,7 +1,7 @@
 # Site Cluis V3
 
-Versão de demonstração do site da Cluis Representações (Roma Pincéis, Soprano,
-Carbografite e Pabovi). Fica num endereço de teste do Cloudflare, separado do
+Versão de demonstração do site da Cluis Representações (Roma Pincéis, Soprano
+e Carbografite). Fica num endereço de teste do Cloudflare, separado do
 site oficial cluisrepresentacao.com.br.
 
 ## Rodar no computador

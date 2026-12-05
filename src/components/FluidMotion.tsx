@@ -238,7 +238,7 @@ export function SectionReveal({
   const ref = useRef<HTMLDivElement | null>(null);
   const prefersReducedMotion = useReducedMotion();
   const isInView = useInView(ref, {
-    once: false,
+    once: true,
     amount: 0.12,
   });
 

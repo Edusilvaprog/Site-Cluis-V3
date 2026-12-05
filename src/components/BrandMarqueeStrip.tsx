@@ -5,7 +5,7 @@ import { scrollToSectionId } from '../hooks/useSmoothScroll';
 import { BrandLogo } from './BrandLogo';
 
 /** 4 voltas por metade da faixa garantem cobertura contínua até em telas largas. */
-const MARQUEE_CYCLES_PER_GROUP = 4;
+const MARQUEE_CYCLES_PER_GROUP = 5;
 
 const MARQUEE_SEQUENCE = Array.from(
   { length: MARQUEE_CYCLES_PER_GROUP },

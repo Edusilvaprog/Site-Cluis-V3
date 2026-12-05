@@ -19,7 +19,7 @@ interface ProductCarouselSectionProps {
   onInspectLine: (line: ProductLine) => void;
 }
 
-const BRAND_ORDER: BrandId[] = ['roma', 'soprano', 'carbografite', 'pabovi'];
+const BRAND_ORDER: BrandId[] = ['roma', 'soprano', 'carbografite'];
 
 /**
  * Dynamic subtitle tailored to whichever represented factory is currently active.
@@ -30,8 +30,6 @@ const BRAND_SUBTITLES: Record<BrandId, string> = {
     'Soprano — fechaduras com opções em inox para o litoral, elétrica certificada INMETRO e ferragens.',
   carbografite:
     'Carbografite — EPIs com CA vigente, equipamentos de solda e corte e ferramentas profissionais.',
-  pabovi:
-    'Pabovi — mangueiras de jardim, trançadas e cristal, eletrodutos corrugados e conexões.',
 };
 
 const SLIDING_TAB_SPRING = {
@@ -366,7 +364,7 @@ export function ProductCarouselSection({
           <div className="min-w-0 max-w-[560px] flex-1">
             <BlurReveal>
               <p className="font-mono text-xs font-semibold tracking-[0.08em] uppercase text-[#285E7B]">
-                16 linhas, 4 fábricas
+                11 linhas, 3 fábricas
               </p>
               <h2 className="mt-1.5 text-balance font-display text-2xl font-bold tracking-[-0.03em] text-[#0D2534] sm:text-3xl lg:text-[35px]">
                 O que dá para pedir de cada fábrica.
@@ -393,7 +391,7 @@ export function ProductCarouselSection({
             role="tablist"
             aria-label="Selecionar marca para ver as linhas de produtos"
             data-testid="product-brand-switcher"
-            className="grid w-full grid-cols-2 items-center gap-1.5 rounded-2xl bg-[#CBDCE9] p-1.5 shadow-[inset_0_1px_4px_rgba(11,34,49,0.09)] sm:grid-cols-4 lg:w-auto lg:min-w-[640px]"
+            className="grid w-full grid-cols-3 items-center gap-1.5 rounded-2xl bg-[#CBDCE9] p-1.5 shadow-[inset_0_1px_4px_rgba(11,34,49,0.09)] lg:w-auto lg:min-w-[500px]"
           >
             {BRANDS.map((brand) => {
               const active = activeBrand === brand.id;

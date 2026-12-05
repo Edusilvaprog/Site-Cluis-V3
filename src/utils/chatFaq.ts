@@ -56,7 +56,7 @@ const FAQ_ENTRIES: FaqEntry[] = [
     priority: 2,
     keywords: ['fabricas', 'fabrica', 'marcas', 'quais empresas', 'representam', 'representa', 'industrias'],
     answer:
-      'Representamos 4 fábricas: Roma Pincéis (pintura e acabamento), Soprano (fechaduras, elétrica e ferragens), Carbografite (EPIs, solda e ferramentas) e Pabovi (mangueiras, eletrodutos e conexões). Na seção Fábricas e Catálogos você vê a história e o catálogo de cada uma.',
+      'Representamos 3 fábricas: Roma Pincéis (pintura e acabamento), Soprano (fechaduras, elétrica e ferragens) e Carbografite (EPIs, solda e ferramentas). Na seção Fábricas e Catálogos você vê a história e o catálogo de cada uma.',
   },
   {
     id: 'roma',
@@ -78,13 +78,6 @@ const FAQ_ENTRIES: FaqEntry[] = [
     keywords: ['carbografite', 'epi', 'epis', 'luva', 'luvas', 'oculos', 'capacete', 'solda', 'mascara', 'alicate', 'ferramenta', 'ferramentas', 'trena', 'macarico'],
     answer:
       'A Carbografite fabrica EPIs com Certificado de Aprovação (CA), equipamentos de solda e corte (máscaras automáticas, maçaricos, reguladores) e ferramentas manuais como alicates, trenas e níveis.',
-  },
-  {
-    id: 'pabovi',
-    priority: 1,
-    keywords: ['pabovi', 'mangueira', 'mangueiras', 'jardim', 'eletroduto', 'eletrodutos', 'cristal', 'trancada', 'pead', 'irrigacao', 'conexao', 'conexoes'],
-    answer:
-      'A Pabovi fabrica mangueiras de jardim (como a Ouro Antitorção), mangueiras cristal e trançadas, eletrodutos corrugados, tubos PEAD, mangueiras industriais e agrícolas, além de conexões.',
   },
   {
     id: 'maresia',
